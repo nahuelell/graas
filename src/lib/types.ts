@@ -82,6 +82,7 @@ export type Settings = {
   hero_images: MediaAsset[];
   about: string | null;
   notify_email: string | null;
+  jobs_email: string | null;
   updated_at: string;
 };
 

@@ -5,7 +5,8 @@
 -- ============================================================================
 
 -- Email que recibe los avisos de consultas y postulaciones (se edita en el panel → Ajustes)
-alter table public.settings add column if not exists notify_email text;
+alter table public.settings add column if not exists notify_email text;  -- consultas de clientes
+alter table public.settings add column if not exists jobs_email text;    -- postulaciones con CV (Recursos Humanos)
 
 -- Postulaciones
 create table if not exists public.applications (

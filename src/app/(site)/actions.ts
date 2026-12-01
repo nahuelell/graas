@@ -97,9 +97,10 @@ export async function sendApplication(_prev: ApplyState, f: FormData): Promise<A
   if (error) return { ok: false, message: "No pudimos enviar tu postulación. Probá de nuevo en unos minutos." };
 
   const settings = await getSettings();
-  if (settings.notify_email) {
+  const jobsTo = settings.jobs_email || settings.notify_email;
+  if (jobsTo) {
     await sendEmail({
-      to: settings.notify_email,
+      to: jobsTo,
       replyTo: email || null,
       subject: `Nueva postulación: ${name}${position ? ` (${position})` : ""}`,
       html: emailTemplate({

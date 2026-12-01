@@ -61,14 +61,17 @@ Las imágenes se guardan en carpetas `graas/usados`, `graas/trabajos`, `graas/ca
 
 ## 3 bis. Emails de aviso y "Trabajá con nosotros"
 
-Cuando alguien deja una **consulta** o se **postula con su CV**, llega un email al correo que se configura en el panel (**Ajustes del sitio → Email que recibe los avisos**).
+Cuando alguien deja una **consulta** o se **postula con su CV**, llega un email a los correos que se configuran en el panel (**Ajustes del sitio**): uno para consultas y otro para postulaciones. Se pueden poner varios separados por coma.
 
 1. Ejecutá `supabase/002-trabaja-con-nosotros.sql` en el SQL Editor (si ya habías corrido `setup-completo.sql` antes; el setup completo nuevo ya lo incluye). Crea la tabla de postulaciones y el bucket privado `cvs` (máximo 8 MB, solo PDF o imagen).
-2. Creá una cuenta gratis en https://resend.com → **API Keys → Create API key** y cargala en `RESEND_API_KEY`.
-3. **Remitente**:
-   - Sin dominio verificado, Resend solo deja enviar al email con el que creaste la cuenta. Sirve para empezar si el email de avisos es ese mismo.
-   - Para enviar a cualquier casilla: en Resend → **Domains → Add domain** → `hugograas.com.ar`, cargá los registros DNS que te muestra y poné `RESEND_FROM="Web Graas <web@hugograas.com.ar>"`.
-4. En el panel, **Ajustes del sitio**, poné el Gmail que recibe los avisos.
+2. **Cuenta que envía los avisos (Gmail, gratis, sin DNS):**
+   1. Usá una cuenta de Gmail (puede ser una nueva, ej. `avisos.graas@gmail.com`).
+   2. Activá la **verificación en 2 pasos** en https://myaccount.google.com/security.
+   3. Creá una **contraseña de aplicación** en https://myaccount.google.com/apppasswords (nombre: "Web Graas"). Google muestra 16 letras.
+   4. En Vercel cargá `GMAIL_USER` (ese Gmail) y `GMAIL_APP_PASSWORD` (las 16 letras) y hacé Redeploy.
+3. En el panel, **Ajustes del sitio**, poné el email que recibe las consultas y el que recibe las postulaciones (cualquier casilla).
+
+Alternativa: Resend (`RESEND_API_KEY` + `RESEND_FROM`), que requiere verificar el dominio por DNS para enviar a cualquier casilla.
 
 Los CV se suben directo del navegador a Supabase (en Vercel un formulario no puede recibir más de 4,5 MB) y son privados: el email trae un botón al panel, y desde **Postulaciones** se ven o descargan con un link temporal.
 
@@ -86,8 +89,8 @@ Copiá `.env.example` como `.env.local` y completalo:
 | `CLOUDINARY_FOLDER` | Carpeta raíz en Cloudinary (por defecto `graas`) |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Opcional. Código de verificación de Google Search Console |
 | `NEXT_PUBLIC_GA_ID` | Opcional. ID de Google Analytics 4 |
-| `RESEND_API_KEY` | Emails de aviso (consultas y postulaciones) |
-| `RESEND_FROM` | Remitente de los avisos, con dominio verificado en Resend |
+| `GMAIL_USER` / `GMAIL_APP_PASSWORD` | Gmail que envía los avisos de consultas y postulaciones |
+| `RESEND_API_KEY` / `RESEND_FROM` | Alternativa a Gmail para los avisos |
 
 ---
 

@@ -224,6 +224,7 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     hero_subtitle: strOrNull(f, "hero_subtitle"),
     about: strOrNull(f, "about"),
     notify_email: strOrNull(f, "notify_email"),
+    jobs_email: strOrNull(f, "jobs_email"),
     hero_images: heroImages,
   };
   const { error } = await supabase.from("settings").upsert(payload);
