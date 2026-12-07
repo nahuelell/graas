@@ -4,6 +4,7 @@ import { getCategory, USADO_STATUS } from "@/lib/catalog";
 import type { MediaAsset, Product, Trabajo, Usado } from "@/lib/types";
 import { cn, formatPrice } from "@/lib/utils";
 import { TruckIcon } from "./icons";
+import { AutoFade } from "./auto-fade";
 import { MediaImage } from "./media-image";
 import { Reveal, RevealImage, RevealLines } from "./reveal";
 
@@ -37,11 +38,13 @@ export function SectionHeading({
 }
 
 /** Foto de un ítem o, si todavía no tiene, un recuadro neutro con el dibujo de su tipo. */
-export function Cover({ images, category, title, sizes, className }: { images: MediaAsset[]; category: string; title: string; sizes: string; className?: string }) {
+export function Cover({ images, category, title, sizes, className, rotate = false }: { images: MediaAsset[]; category: string; title: string; sizes: string; className?: string; rotate?: boolean }) {
   const first = images[0];
   return (
     <RevealImage className={cn("relative overflow-hidden rounded-[4px] bg-paper-2", className)}>
-      {first ? (
+      {rotate && images.length > 1 ? (
+        <AutoFade images={images.slice(0, 5)} alt={title} sizes={sizes} imgClassName="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]" />
+      ) : first ? (
         <MediaImage asset={first} alt={first.alt || title} fill sizes={sizes} className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]" />
       ) : (
         <div className="absolute inset-0 grid place-items-center">
@@ -55,7 +58,7 @@ export function Cover({ images, category, title, sizes, className }: { images: M
 export function ProductCard({ product }: { product: Product }) {
   return (
     <Link href={`/carrocerias/${product.slug}`} className="group block">
-      <Cover images={product.images} category={product.category} title={product.title} sizes="(min-width:1024px) 30vw, (min-width:640px) 50vw, 100vw" className="aspect-[4/3]" />
+      <Cover rotate images={product.images} category={product.category} title={product.title} sizes="(min-width:1024px) 30vw, (min-width:640px) 50vw, 100vw" className="aspect-[4/3]" />
       <Reveal className="mt-4">
         <p className="label">{getCategory(product.category).name}</p>
         <h3 className="mt-0.5 text-xl font-semibold">

@@ -14,6 +14,14 @@ export function Gallery({ images, title, fallbackKind }: { images: MediaAsset[];
   const [open, setOpen] = useState(false);
   const total = images.length;
   const go = useCallback((d: number) => setIndex((i) => (i + d + total) % total), [total]);
+  const [touched, setTouched] = useState(false);
+
+  // Las fotos pasan solas hasta que la persona elige una
+  useEffect(() => {
+    if (total < 2 || touched || open) return;
+    const t = setTimeout(() => setIndex((i) => (i + 1) % total), 4500);
+    return () => clearTimeout(t);
+  }, [index, total, touched, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -49,12 +57,12 @@ export function Gallery({ images, title, fallbackKind }: { images: MediaAsset[];
         </AnimatePresence>
       </button>
       {total > 1 && (
-        <div className="mt-3 flex items-center justify-between gap-4">
+        <div className="mt-3">
           <div className="flex gap-2 overflow-x-auto">
             {images.map((img, i) => (
               <button
                 key={img.public_id + i}
-                onClick={() => setIndex(i)}
+                onClick={() => { setTouched(true); setIndex(i); }}
                 className={cn("relative size-16 shrink-0 overflow-hidden rounded-[3px] transition-opacity", i === index ? "opacity-100 ring-2 ring-brand ring-offset-2 ring-offset-paper" : "opacity-50 hover:opacity-100")}
                 aria-label={`Foto ${i + 1}`}
               >
@@ -62,7 +70,6 @@ export function Gallery({ images, title, fallbackKind }: { images: MediaAsset[];
               </button>
             ))}
           </div>
-          <span className="shrink-0 text-sm tabular-nums text-steel">{index + 1}/{total}</span>
         </div>
       )}
 

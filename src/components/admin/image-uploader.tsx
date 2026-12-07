@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, Star, Trash2, Video } from "lucide-react";
 import type { MediaAsset } from "@/lib/types";
 import { mediaUrl } from "@/lib/cloudinary";
@@ -60,8 +60,10 @@ export function ImageUploader({
   accept = "image/*",
   max = 20,
   label = "Subir fotos",
+  onChange,
 }: {
-  name: string;
+  name?: string;
+  onChange?: (items: MediaAsset[]) => void;
   initial?: MediaAsset[];
   folder: "usados" | "catalogo" | "trabajos" | "sitio";
   multiple?: boolean;
@@ -70,6 +72,18 @@ export function ImageUploader({
   label?: string;
 }) {
   const [items, setItems] = useState<MediaAsset[]>(initial);
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    onChangeRef.current?.(items);
+  }, [items]);
   const [uploading, setUploading] = useState<Uploading[]>([]);
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,8 +133,8 @@ export function ImageUploader({
 
   return (
     <div>
-      <input type="hidden" name={name} value={JSON.stringify(items)} />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {name && <input type="hidden" name={name} value={JSON.stringify(items)} />}
+      <div className={multiple ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" : "grid max-w-56 grid-cols-1 gap-3"}>
         {items.map((it, i) => (
           <div key={it.public_id} className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-ink">
             {it.resource_type === "video" ? (

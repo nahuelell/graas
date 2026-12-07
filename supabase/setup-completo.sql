@@ -325,6 +325,14 @@ create policy "cvs: admin borra" on storage.objects for delete to authenticated 
 
 
 -- ============================================================================
+--  Fotos de "Una empresa familiar" y tarjetas del equipo
+--  Corré este archivo en Supabase → SQL Editor (se puede repetir sin problema).
+-- ============================================================================
+alter table public.settings add column if not exists about_images jsonb not null default '[]'::jsonb; -- fotos de Nosotros (pasan solas)
+alter table public.settings add column if not exists team jsonb not null default '[]'::jsonb;         -- [{ id, name, role, photo }]
+
+
+-- ============================================================================
 --  ÚLTIMO PASO: dar permisos de administrador
 --  1) Supabase → Authentication → Users → Add user → Create new user
 --       Email:    graascarrocerias@hugograas.com.ar

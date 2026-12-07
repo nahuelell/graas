@@ -39,6 +39,8 @@ export const demoSettings: Settings = {
     'Somos una empresa familiar que desde 1985 trabaja en el sector metalúrgico, fabricando carrocerías para camiones, acoplados y furgones térmicos. Nacimos en Crespo como "Metalúrgica Santa María" y desde 1994 estamos en el Parque Industrial, sobre la Ruta Nacional 12.',
   notify_email: null,
   jobs_email: null,
+  about_images: [img("taller", "Soldadura en el taller de Graas")],
+  team: [],
   updated_at: now,
 };
 

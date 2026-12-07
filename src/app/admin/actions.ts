@@ -7,7 +7,7 @@ import { destroyAssets } from "@/lib/cloudinary-server";
 import { isSupabaseConfigured } from "@/lib/config";
 import { TAGS } from "@/lib/data";
 import { createSessionClient } from "@/lib/supabase/server";
-import type { MediaAsset, Spec } from "@/lib/types";
+import type { MediaAsset, Spec, TeamMember } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
 export type FormState = { ok: boolean; message: string } | null;
@@ -137,7 +137,7 @@ export async function saveProduct(_prev: FormState, f: FormData): Promise<FormSt
     summary: strOrNull(f, "summary"),
     description: strOrNull(f, "description"),
     specs: cleanSpecs(json<Spec[]>(f, "specs", [])),
-    images: cleanMedia(json<MediaAsset[]>(f, "images", [])),
+    images: cleanMedia(json<MediaAsset[]>(f, "images", [])).slice(0, 5),
     featured: bool(f, "featured"),
     published: bool(f, "published"),
     sort: int(f, "sort") ?? 0,
@@ -204,8 +204,18 @@ export async function setUsadoStatus(id: string, status: string) {
 export async function saveSettings(_prev: FormState, f: FormData): Promise<FormState> {
   await requireAdmin();
   const supabase = await createSessionClient();
-  const { data: before } = await supabase.from("settings").select("hero_images").eq("id", 1).maybeSingle();
+  const { data: before } = await supabase.from("settings").select("hero_images, about_images, team").eq("id", 1).maybeSingle();
   const heroImages = cleanMedia(json<MediaAsset[]>(f, "hero_images", [])).slice(0, 10);
+  const aboutImages = cleanMedia(json<MediaAsset[]>(f, "about_images", [])).slice(0, 10);
+  const team = json<TeamMember[]>(f, "team", [])
+    .filter((m) => m?.name?.trim())
+    .slice(0, 40)
+    .map((m) => ({
+      id: String(m.id || Math.random().toString(36).slice(2, 10)),
+      name: m.name.trim().slice(0, 80),
+      role: m.role?.trim().slice(0, 80) || null,
+      photo: m.photo?.url && m.photo?.public_id ? m.photo : null,
+    }));
   const payload = {
     id: 1,
     company_name: str(f, "company_name") || "Carrocerías Graas",
@@ -226,10 +236,18 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     notify_email: strOrNull(f, "notify_email"),
     jobs_email: strOrNull(f, "jobs_email"),
     hero_images: heroImages,
+    about_images: aboutImages,
+    team,
   };
   const { error } = await supabase.from("settings").upsert(payload);
   if (error) return { ok: false, message: error.message };
-  await destroyAssets(removedAssets((before?.hero_images as MediaAsset[]) ?? [], heroImages));
+  const teamPhotos = (list: TeamMember[] | null | undefined) => (list ?? []).map((m) => m.photo).filter(Boolean) as MediaAsset[];
+  await destroyAssets(
+    removedAssets(
+      [...((before?.hero_images as MediaAsset[]) ?? []), ...((before?.about_images as MediaAsset[]) ?? []), ...teamPhotos(before?.team as TeamMember[])],
+      [...heroImages, ...aboutImages, ...teamPhotos(team)],
+    ),
+  );
   updateTag(TAGS.settings);
   return { ok: true, message: "Ajustes guardados. Ya se ven en la web." };
 }

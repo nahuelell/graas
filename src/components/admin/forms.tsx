@@ -8,6 +8,7 @@ import { CATEGORIES } from "@/lib/catalog";
 import type { Product, Settings, Trabajo, Usado } from "@/lib/types";
 import { ImageUploader } from "./image-uploader";
 import { SpecsEditor } from "./specs-editor";
+import { TeamEditor } from "./team-editor";
 import { Field, FormMessage, inputCls, Section, SubmitButton, Toggle } from "./ui";
 
 function CategorySelect({ defaultValue }: { defaultValue?: string }) {
@@ -95,8 +96,8 @@ export function ProductForm({ product }: { product?: Product | null }) {
       {product && <input type="hidden" name="id" value={product.id} />}
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
-          <Section title="Fotos">
-            <ImageUploader name="images" folder="catalogo" initial={product?.images ?? []} />
+          <Section title="Fotos (hasta 5)" description="En la web pasan solas, una detrás de otra. La primera es la portada.">
+            <ImageUploader name="images" folder="catalogo" max={5} initial={product?.images ?? []} />
           </Section>
           <Section title="Contenido">
             <Field label="Nombre *"><input name="title" required defaultValue={product?.title} placeholder="Ej: Furgón térmico" className={inputCls} /></Field>
@@ -167,7 +168,7 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
     <form action={action} className="space-y-6">
       <div className="grid gap-6 xl:grid-cols-2">
         <Section title="Portada" description="Carrusel de fotos de fondo y textos principales del inicio.">
-          <Field label="Fotos de portada (máx. 10)" hint="La primera es la que aparece siempre al entrar: poné un furgón térmico. Después van pasando las demás. Fotos horizontales, de buena calidad.">
+          <Field label="Fotos de portada (máx. 10)" hint="La primera es la que aparece siempre al entrar: poné un furgón térmico. Después pasan solas las que haya cargadas. Fotos horizontales, de buena calidad.">
             <ImageUploader name="hero_images" folder="sitio" max={10} label="Subir fotos" initial={s?.hero_images ?? []} />
           </Field>
           <Field label="Título grande" hint="Escribí cada renglón en una línea nueva.">
@@ -206,6 +207,14 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
             <Field label="Texto “Nosotros”"><textarea name="about" rows={5} defaultValue={s?.about ?? ""} className={inputCls} /></Field>
           </Section>
         </div>
+      </div>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Section title="“Una empresa familiar”" description="Fotos de la sección Nosotros. Si cargás varias, pasan solas (hasta 10).">
+          <ImageUploader name="about_images" folder="sitio" max={10} label="Subir fotos" initial={s?.about_images ?? []} />
+        </Section>
+        <Section title="Nuestro equipo" description="Tarjetas con foto, nombre y puesto de la gente que trabaja en Graas. Cargá las que quieras.">
+          <TeamEditor name="team" initial={s?.team ?? []} />
+        </Section>
       </div>
       <FormFooter state={state} viewHref="/" />
     </form>

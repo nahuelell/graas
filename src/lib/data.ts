@@ -24,6 +24,8 @@ export async function getSettings(): Promise<Settings> {
   const { data } = await createPublicClient().from("settings").select("*").eq("id", 1).maybeSingle();
   const merged = { ...demoSettings, ...(data ?? {}) } as Settings;
   if (!Array.isArray(merged.hero_images)) merged.hero_images = [];
+  if (!Array.isArray(merged.about_images) || merged.about_images.length === 0) merged.about_images = demoSettings.about_images;
+  if (!Array.isArray(merged.team)) merged.team = [];
   return merged;
 }
 

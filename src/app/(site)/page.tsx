@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ProductCard, SectionHeading, TrabajoCard, UsadoCard } from "@/components/site/blocks";
 import { ContactForm } from "@/components/site/contact-form";
 import { Hero } from "@/components/site/hero";
+import { AutoFade } from "@/components/site/auto-fade";
 import { Intro, IntroGate } from "@/components/site/intro";
+import { MediaImage } from "@/components/site/media-image";
 import { Reveal, RevealImage, RevealLines } from "@/components/site/reveal";
 import { ThermalSplit } from "@/components/site/thermal-showcase";
 import { SERVICES } from "@/lib/catalog";
@@ -126,7 +127,7 @@ export default async function HomePage() {
       <section id="nosotros" className="bg-surface py-24 sm:py-32">
         <div className="container-x grid items-start gap-14 lg:grid-cols-2 lg:gap-20">
           <RevealImage className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-paper-2">
-            <Image src="/demo/taller.jpg" alt="Soldadura en el taller de Carrocerías Graas" fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
+            <AutoFade images={settings.about_images} alt="Taller de Carrocerías Graas" sizes="(min-width:1024px) 45vw, 100vw" interval={5000} />
           </RevealImage>
           <div className="lg:pt-10">
             <h2 className="h-display text-3xl sm:text-4xl lg:text-[2.9rem]">
@@ -150,6 +151,36 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Equipo */}
+      {settings.team.length > 0 && (
+        <section className="bg-surface pb-24 sm:pb-32">
+          <div className="container-x">
+            <SectionHeading title={["Nuestro equipo"]} />
+            <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
+              {settings.team.map((m, i) => (
+                <Reveal key={m.id} delay={(i % 4) * 0.06}>
+                  <figure>
+                    <RevealImage className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-paper-2">
+                      {m.photo ? (
+                        <MediaImage asset={m.photo} alt={m.name} fill sizes="(min-width:1024px) 22vw, 45vw" className="object-cover" />
+                      ) : (
+                        <span className="wide absolute inset-0 grid place-items-center text-4xl font-bold text-steel/40">
+                          {m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                        </span>
+                      )}
+                    </RevealImage>
+                    <figcaption className="mt-3">
+                      <span className="block font-semibold">{m.name}</span>
+                      {m.role && <span className="text-sm text-steel">{m.role}</span>}
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Contacto */}
       <section id="contacto" className="py-24 sm:py-32">

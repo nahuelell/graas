@@ -73,7 +73,9 @@ Cuando alguien deja una **consulta** o se **postula con su CV**, llega un email 
 
 Alternativa: Resend (`RESEND_API_KEY` + `RESEND_FROM`), que requiere verificar el dominio por DNS para enviar a cualquier casilla.
 
-Los CV se suben directo del navegador a Supabase (en Vercel un formulario no puede recibir más de 4,5 MB) y son privados: el email trae un botón al panel, y desde **Postulaciones** se ven o descargan con un link temporal.
+Los CV se suben directo del navegador a Supabase (en Vercel un formulario no puede recibir más de 4,5 MB) y son privados. Si `SUPABASE_SERVICE_ROLE_KEY` está cargada en Vercel, el CV llega **adjunto** al email; si no, el email trae un botón al panel. Los emails traen un botón para responder por WhatsApp y, al contestar el correo, la respuesta le llega directo a quien escribió.
+
+Para las fotos de "Una empresa familiar" y las tarjetas de **Nuestro equipo**, ejecutá también `supabase/003-nosotros-equipo.sql`.
 
 ## 4. Variables de entorno
 
@@ -83,7 +85,7 @@ Copiá `.env.example` como `.env.local` y completalo:
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | URL final, ej. `https://hugograas.com.ar` (SEO, sitemap, Open Graph) |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Conexión a Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | Solo para `npm run create-admin`. **No se carga en Vercel.** |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clave secreta (`sb_secret_...`). Para `npm run create-admin` y, en Vercel, para **adjuntar el CV** al email de postulaciones. Nunca con prefijo `NEXT_PUBLIC_`. |
 | `ADMIN_USER_DOMAIN` | Dominio que se agrega al usuario del login |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Subida de imágenes |
 | `CLOUDINARY_FOLDER` | Carpeta raíz en Cloudinary (por defecto `graas`) |
@@ -98,7 +100,7 @@ Copiá `.env.example` como `.env.local` y completalo:
 
 1. Subí el proyecto a un repositorio de GitHub.
 2. En https://vercel.com → **Add New → Project** → importá el repo.
-3. En **Environment Variables** cargá todas las del punto 4 **menos** `SUPABASE_SERVICE_ROLE_KEY`.
+3. En **Environment Variables** cargá las del punto 4. `SUPABASE_SERVICE_ROLE_KEY` es opcional: solo hace falta para que el CV llegue adjunto al email.
 4. Deploy. Después, en **Settings → Domains**, agregá `hugograas.com.ar` y `www.hugograas.com.ar` y apuntá el DNS como indica Vercel.
 
 Cada vez que se guarda algo en el panel, la web se actualiza al instante (no hace falta volver a publicar).

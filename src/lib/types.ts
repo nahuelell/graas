@@ -63,6 +63,8 @@ export type Trabajo = {
   updated_at: string;
 };
 
+export type TeamMember = { id: string; name: string; role: string | null; photo: MediaAsset | null };
+
 export type Settings = {
   id: number;
   company_name: string;
@@ -83,6 +85,8 @@ export type Settings = {
   about: string | null;
   notify_email: string | null;
   jobs_email: string | null;
+  about_images: MediaAsset[];
+  team: TeamMember[];
   updated_at: string;
 };
 

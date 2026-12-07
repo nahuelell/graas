@@ -12,7 +12,21 @@ import nodemailer from "nodemailer";
  *
  * Si no hay ninguna configurada, no se envía nada y el resto del sitio sigue funcionando.
  */
-export async function sendEmail({ to, subject, html, replyTo }: { to: string; subject: string; html: string; replyTo?: string | null }) {
+export type EmailAttachment = { filename: string; content: Buffer; contentType?: string };
+
+export async function sendEmail({
+  to,
+  subject,
+  html,
+  replyTo,
+  attachments = [],
+}: {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string | null;
+  attachments?: EmailAttachment[];
+}) {
   const recipients = to.split(",").map((s) => s.trim()).filter(Boolean);
   if (!recipients.length) return { sent: false, reason: "no-recipient" as const };
 
@@ -27,6 +41,7 @@ export async function sendEmail({ to, subject, html, replyTo }: { to: string; su
         subject,
         html,
         replyTo: replyTo || undefined,
+        attachments: attachments.map((a) => ({ filename: a.filename, content: a.content, contentType: a.contentType })),
       });
       return { sent: true as const };
     } catch (e) {
@@ -47,6 +62,7 @@ export async function sendEmail({ to, subject, html, replyTo }: { to: string; su
         subject,
         html,
         reply_to: replyTo || undefined,
+        attachments: attachments.length ? attachments.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })) : undefined,
       }),
     });
     if (!res.ok) {
@@ -64,7 +80,26 @@ const esc = (v: unknown) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Email simple con la identidad Graas: título, filas de datos y un botón. */
-export function emailTemplate({ title, rows, message, button }: { title: string; rows: [string, string | null | undefined][]; message?: string | null; button?: { label: string; href: string } }) {
+export function emailTemplate({
+  title,
+  rows,
+  message,
+  buttons = [],
+  note,
+}: {
+  title: string;
+  rows: [string, string | null | undefined][];
+  message?: string | null;
+  buttons?: { label: string; href: string; tone?: "yellow" | "green" | "dark" }[];
+  note?: string;
+}) {
+  const btnColors = { yellow: ["#ffc21a", "#111113"], green: ["#25d366", "#ffffff"], dark: ["#111113", "#ffffff"] } as const;
+  const btns = buttons
+    .map((b) => {
+      const [bg, fg] = btnColors[b.tone ?? "yellow"];
+      return `<a href="${esc(b.href)}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin:0 8px 8px 0">${esc(b.label)}</a>`;
+    })
+    .join("");
   const tr = rows
     .filter(([, v]) => v)
     .map(([k, v]) => `<tr><td style="padding:8px 0;color:#6b6b73;width:130px;vertical-align:top">${esc(k)}</td><td style="padding:8px 0;color:#111113;font-weight:600">${esc(v)}</td></tr>`)
@@ -77,7 +112,8 @@ export function emailTemplate({ title, rows, message, button }: { title: string;
 <h1 style="margin:0 0 16px;font-size:20px;color:#111113">${esc(title)}</h1>
 <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid #e5e5e5">${tr}</table>
 ${message ? `<p style="margin:20px 0 0;padding:16px;background:#f3f4f4;border-radius:6px;font-size:14px;color:#111113;white-space:pre-line">${esc(message)}</p>` : ""}
-${button ? `<p style="margin:24px 0 0"><a href="${esc(button.href)}" style="display:inline-block;background:#ffc21a;color:#111113;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">${esc(button.label)}</a></p>` : ""}
+${btns ? `<p style="margin:24px 0 0">${btns}</p>` : ""}
+${note ? `<p style="margin:16px 0 0;font-size:12px;color:#6b6b73">${esc(note)}</p>` : ""}
 </td></tr></table>
 <p style="font-size:11px;color:#6b6b73">Aviso automático de la web de Carrocerías Graas.</p>
 </td></tr></table></body></html>`;

@@ -4,6 +4,15 @@ import { config, isSupabaseConfigured } from "@/lib/config";
 import { getSettings } from "@/lib/data";
 import { emailTemplate, sendEmail } from "@/lib/email";
 import { createPublicClient } from "@/lib/supabase/public";
+import { createServiceClient } from "@/lib/supabase/service";
+import { whatsappLink } from "@/lib/utils";
+
+/** Link de WhatsApp para responder a un teléfono argentino escrito de cualquier forma. */
+const waReply = (phone: string, text: string) => {
+  let n = phone.replace(/\D/g, "").replace(/^0/, "");
+  if (!n.startsWith("54")) n = "549" + n;
+  return whatsappLink(n, text);
+};
 
 export type ContactState = { ok: boolean; message: string } | null;
 
@@ -42,7 +51,11 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
         title: "Nueva consulta desde la web",
         rows: [["Nombre", name], ["Teléfono", phone], ["Email", email], ["Interés", interest], ["Desde", source]],
         message,
-        button: { label: "Ver en el panel", href: `${config.siteUrl}/admin/consultas` },
+        buttons: [
+          ...(phone ? [{ label: "Responder por WhatsApp", href: waReply(phone, `Hola ${name}, te escribimos de Carrocerías Graas por tu consulta.`), tone: "green" as const }] : []),
+          { label: "Ver en el panel", href: `${config.siteUrl}/admin/consultas`, tone: "dark" as const },
+        ],
+        note: email ? "Si respondés este correo, la respuesta le llega directo a quien hizo la consulta." : undefined,
       }),
     });
   }
@@ -99,15 +112,31 @@ export async function sendApplication(_prev: ApplyState, f: FormData): Promise<A
   const settings = await getSettings();
   const jobsTo = settings.jobs_email || settings.notify_email;
   if (jobsTo) {
+    // Adjunta el CV al email (requiere SUPABASE_SERVICE_ROLE_KEY en el servidor).
+    const attachments = [];
+    const service = createServiceClient();
+    if (service) {
+      const { data: blob } = await service.storage.from("cvs").download(cvPath);
+      if (blob) {
+        const ext = cvPath.split(".").pop();
+        const safe = (cvName || `CV ${name}.${ext}`).replace(/[^\w.\- áéíóúñÁÉÍÓÚÑ]/g, "_");
+        attachments.push({ filename: safe, content: Buffer.from(await blob.arrayBuffer()), contentType: cvType });
+      }
+    }
     await sendEmail({
       to: jobsTo,
       replyTo: email || null,
       subject: `Nueva postulación: ${name}${position ? ` (${position})` : ""}`,
+      attachments,
       html: emailTemplate({
         title: "Nueva postulación en “Trabajá con nosotros”",
         rows: [["Nombre", name], ["Teléfono", phone], ["Email", email], ["Localidad", city], ["Puesto", position], ["CV", cvName]],
         message,
-        button: { label: "Ver postulación y descargar CV", href: `${config.siteUrl}/admin/postulaciones` },
+        buttons: [
+          ...(phone ? [{ label: "Responder por WhatsApp", href: waReply(phone, `Hola ${name}, te escribimos de Carrocerías Graas por tu postulación.`), tone: "green" as const }] : []),
+          { label: attachments.length ? "Ver en el panel" : "Ver postulación y CV", href: `${config.siteUrl}/admin/postulaciones`, tone: "dark" as const },
+        ],
+        note: attachments.length ? "El CV va adjunto a este correo." : "El CV se puede ver y descargar desde el panel.",
       }),
     });
   }

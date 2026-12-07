@@ -113,7 +113,7 @@ export function Hero({
           ))}
         </h1>
 
-        <div className="mt-10 grid gap-8 border-t border-white/20 pt-8 md:grid-cols-[1fr_auto] md:items-end">
+        <div className="mt-10 border-t border-white/20 pt-8">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={show ? { opacity: 1, y: 0 } : undefined}
@@ -131,44 +131,6 @@ export function Hero({
             </div>
           </motion.div>
 
-          {total > 1 && (
-            <motion.div
-              className="flex items-center gap-5"
-              initial={{ opacity: 0 }}
-              animate={show ? { opacity: 1 } : undefined}
-              transition={{ duration: 1, delay: 1.1 }}
-              onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}
-            >
-              <div className="flex gap-1.5" role="tablist" aria-label="Fotos de portada">
-                {slides.map((s, i) => (
-                  <button
-                    key={s.public_id + i}
-                    role="tab"
-                    aria-selected={i === index}
-                    aria-label={`Foto ${i + 1} de ${total}`}
-                    onClick={() => setIndex(i)}
-                    className="relative h-6 w-8"
-                  >
-                    <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 overflow-hidden bg-white/25">
-                      {i === index && (
-                        <motion.span
-                          key={`${index}-${paused}`}
-                          className="absolute inset-y-0 left-0 bg-brand"
-                          initial={{ width: paused || reduce ? "100%" : "0%" }}
-                          animate={{ width: "100%" }}
-                          transition={{ duration: paused || reduce ? 0 : INTERVAL / 1000, ease: "linear" }}
-                        />
-                      )}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <span className="text-sm tabular-nums text-white/70">
-                {index + 1}/{total}
-              </span>
-            </motion.div>
-          )}
         </div>
       </div>
     </section>
