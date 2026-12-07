@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 import { mediaUrl } from "@/lib/cloudinary";
 import { getProducts, getUsados } from "@/lib/data";
+import { GUIAS } from "@/lib/guias";
 import { abs } from "@/lib/seo";
+import { ZONAS } from "@/lib/zonas";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, usados] = await Promise.all([getProducts(), getUsados()]);
@@ -9,7 +11,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: abs("/"), changeFrequency: "weekly", priority: 1 },
     { url: abs("/carrocerias"), changeFrequency: "weekly", priority: 0.9 },
-    { url: abs("/termicos"), changeFrequency: "monthly", priority: 0.9 },
+    { url: abs("/carrocerias-termicas"), changeFrequency: "weekly", priority: 1 },
+    ...ZONAS.map((z) => ({
+      url: abs(`/carrocerias-termicas/${z.slug}`),
+      changeFrequency: "monthly" as const,
+      priority: z.provincia === "Entre Ríos" ? 0.8 : 0.6,
+    })),
+    { url: abs("/guias"), changeFrequency: "monthly", priority: 0.5 },
+    ...GUIAS.map((g) => ({ url: abs(`/guias/${g.slug}`), lastModified: g.date, changeFrequency: "yearly" as const, priority: 0.6 })),
     { url: abs("/usados"), changeFrequency: "daily", priority: 0.8 },
     { url: abs("/trabajos"), changeFrequency: "weekly", priority: 0.6 },
     { url: abs("/trabaja-con-nosotros"), changeFrequency: "monthly", priority: 0.4 },

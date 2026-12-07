@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Settings } from "@/lib/types";
 import { telLink } from "@/lib/utils";
+import { ZONAS } from "@/lib/zonas";
 import { CurrentYear } from "./current-year";
 import { FacebookIcon, InstagramIcon } from "./icons";
 
@@ -38,9 +39,10 @@ export function Footer({ settings }: { settings: Settings }) {
           <ul className="space-y-2.5 text-white/80">
             {[
               ["/carrocerias", "Carrocerías"],
-              ["/termicos", "Furgones térmicos"],
+              ["/carrocerias-termicas", "Carrocerías térmicas"],
               ["/usados", "Usados"],
               ["/trabajos", "Trabajos entregados"],
+              ["/guias", "Guías"],
               ["/trabaja-con-nosotros", "Trabajá con nosotros"],
               ["/#contacto", "Contacto"],
             ].map(([href, label]) => (
@@ -60,6 +62,18 @@ export function Footer({ settings }: { settings: Settings }) {
             {settings.hours && <li>{settings.hours}</li>}
           </ul>
         </div>
+      </div>
+      <div className="border-t border-white/10">
+        <nav aria-label="Carrocerías térmicas por ciudad" className="container-x py-8">
+          <p className="mb-3 text-sm text-white/45">Carrocerías térmicas en</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/65">
+            {ZONAS.map((z) => (
+              <li key={z.slug}>
+                <Link href={`/carrocerias-termicas/${z.slug}`} className="hover:text-brand">{z.ciudad}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col justify-between gap-3 py-6 text-sm text-white/45 md:flex-row md:items-center">

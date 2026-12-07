@@ -9,7 +9,7 @@ import { Logo } from "./logo";
 
 const NAV = [
   { href: "/carrocerias", label: "Carrocerías" },
-  { href: "/termicos", label: "Térmicos" },
+  { href: "/carrocerias-termicas", label: "Térmicas" },
   { href: "/usados", label: "Usados" },
   { href: "/trabajos", label: "Trabajos" },
   { href: "/#taller", label: "Taller" },

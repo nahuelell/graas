@@ -1,7 +1,7 @@
 import { config } from "./config";
 
 /** Zona de influencia que se declara en el sitio y en los datos estructurados. */
-export const AREAS = ["Crespo", "Paraná", "Diamante", "Viale", "Nogoyá", "Victoria", "Santa Fe", "Entre Ríos"];
+export const AREAS = ["Crespo", "Paraná", "Diamante", "Nogoyá", "Victoria", "Gualeguay", "Villaguay", "La Paz", "Gualeguaychú", "Concepción del Uruguay", "Concordia", "Santa Fe", "Rafaela", "Rosario", "Corrientes", "Buenos Aires"];
 
 export const abs = (path: string) => (path.startsWith("http") ? path : `${config.siteUrl}${path.startsWith("/") ? "" : "/"}${path}`);
 

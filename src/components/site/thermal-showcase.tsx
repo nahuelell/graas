@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { TERMICOS_FAQ, TERMICOS_FEATURES, TERMICOS_PROCESO, TERMICOS_USOS } from "@/lib/termicos";
+import { TERMICOS_FAQ, TERMICOS_FEATURES, TERMICOS_GUIA, TERMICOS_PROCESO, TERMICOS_USOS } from "@/lib/termicos";
+import { zonasPorProvincia } from "@/lib/zonas";
 import type { MediaAsset } from "@/lib/types";
 import { SectionHeading } from "./blocks";
 import { MediaImage } from "./media-image";
 import { Reveal, RevealImage, RevealLines } from "./reveal";
 
-/** Bloque del inicio: foto + texto que lleva a /termicos. */
+/** Bloque del inicio: foto + texto que lleva a /carrocerias-termicas. */
 export function ThermalSplit({ image, whatsapp }: { image: MediaAsset | null; whatsapp: string }) {
   return (
     <section className="bg-surface py-24 sm:py-32">
@@ -19,7 +20,7 @@ export function ThermalSplit({ image, whatsapp }: { image: MediaAsset | null; wh
         )}
         <div>
           <h2 className="h-display text-3xl sm:text-4xl lg:text-[2.9rem]">
-            <RevealLines lines={["Furgones térmicos", "a medida"]} />
+            <RevealLines lines={["Carrocerías térmicas", "a medida"]} />
           </h2>
           <Reveal delay={0.15}>
             <p className="mt-6 max-w-md text-[1.05rem] leading-relaxed text-steel">
@@ -31,7 +32,7 @@ export function ThermalSplit({ image, whatsapp }: { image: MediaAsset | null; wh
               ))}
             </ul>
             <div className="mt-9 flex flex-wrap items-center gap-6">
-              <Link href="/termicos" className="btn-dark">Ver furgones térmicos</Link>
+              <Link href="/carrocerias-termicas" className="btn-dark">Ver carrocerías térmicas</Link>
               <a href={whatsapp} target="_blank" rel="noopener" className="link-line text-sm">Cotizar por WhatsApp</a>
             </div>
           </Reveal>
@@ -100,13 +101,13 @@ export function ThermalProcess() {
 }
 
 /** Preguntas frecuentes (también van como datos estructurados para Google). */
-export function ThermalFaq() {
+export function ThermalFaq({ items = TERMICOS_FAQ }: { items?: readonly { q: string; a: string }[] }) {
   return (
     <section className="bg-surface py-24 sm:py-28">
       <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
         <SectionHeading title={["Preguntas", "frecuentes"]} />
         <div className="border-t border-rule">
-          {TERMICOS_FAQ.map((f) => (
+          {items.map((f) => (
             <details key={f.q} className="group border-b border-rule">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">
                 {f.q}
@@ -140,6 +141,64 @@ export function ThermalCta({ whatsapp }: { whatsapp: string }) {
         <Reveal delay={0.2}>
           <a href={whatsapp} target="_blank" rel="noopener" className="btn bg-ink text-brand hover:bg-white hover:text-ink">Cotizar por WhatsApp</a>
         </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/** Guía explicativa: qué es, diferencias y cómo elegir (contenido útil para la persona y para Google). */
+export function ThermalGuide() {
+  return (
+    <section className="py-24 sm:py-28">
+      <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+        <SectionHeading title={["Todo sobre", "carrocerías térmicas"]} />
+        <div className="max-w-[68ch] space-y-12">
+          {TERMICOS_GUIA.map((g) => (
+            <Reveal key={g.h} as="article">
+              <h2 className="wide text-xl font-bold uppercase sm:text-2xl">{g.h}</h2>
+              {g.p.map((t, i) => (
+                <p key={i} className="mt-4 leading-relaxed text-white/80">{t}</p>
+              ))}
+            </Reveal>
+          ))}
+          <Reveal>
+            <Link href="/guias" className="link-line">Más guías sobre carrocerías térmicas</Link>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Enlaces a las páginas por ciudad, agrupadas por provincia. */
+export function ThermalZones({ current }: { current?: string }) {
+  return (
+    <section className="bg-surface py-24 sm:py-28">
+      <div className="container-x">
+        <SectionHeading
+          title={["Carrocerías térmicas", "en toda la región"]}
+          text="Fabricamos en Crespo, Entre Ríos, y trabajamos con clientes de toda la provincia y de Santa Fe, Corrientes y Buenos Aires."
+        />
+        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {zonasPorProvincia().map(({ provincia, zonas }) => (
+            <Reveal key={provincia}>
+              <h3 className="label">{provincia}</h3>
+              <ul className="mt-4 space-y-2.5">
+                {zonas
+                  .filter((z) => z.slug !== current)
+                  .map((z) => (
+                    <li key={z.slug}>
+                      <Link href={`/carrocerias-termicas/${z.slug}`} className="group flex items-baseline justify-between gap-3">
+                        <span className="font-medium group-hover:text-brand">Carrocerías térmicas en {z.ciudad}</span>
+                        <span className="shrink-0 text-xs text-steel">{z.km === 0 ? "fábrica" : `${z.km} km`}</span>
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-10 text-sm text-steel">Distancias aproximadas por ruta desde nuestra fábrica en Crespo.</p>
       </div>
     </section>
   );

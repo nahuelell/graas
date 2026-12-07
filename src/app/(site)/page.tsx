@@ -40,7 +40,7 @@ export default async function HomePage() {
         <div className="container-x grid gap-14 lg:grid-cols-[1.6fr_1fr] lg:gap-24">
           <Reveal>
             <p className="text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-[1.3]">
-              Desde 1985 fabricamos carrocerías a medida en el Parque Industrial de Crespo. Furgones térmicos, carrocerías metálicas y reparaciones, con taller propio y trato directo.
+              Desde 1985 fabricamos carrocerías térmicas y metálicas a medida en el Parque Industrial de Crespo, Entre Ríos. Con taller propio, service y trato directo con la fábrica.
             </p>
           </Reveal>
           <Reveal delay={0.15}>

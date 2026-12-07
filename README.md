@@ -109,6 +109,13 @@ Cada vez que se guarda algo en el panel, la web se actualiza al instante (no hac
 
 ## 6. SEO
 
+### Palabra clave principal: "carrocería térmica"
+- **`/carrocerias-termicas`**: página principal de la búsqueda, con guía completa, modelos, proceso, preguntas frecuentes y zonas. `/termicos` redirige acá.
+- **`/carrocerias-termicas/<ciudad>`**: 16 páginas por ciudad (Entre Ríos, Santa Fe, Corrientes, Buenos Aires), cada una con texto propio, distancia y ruta desde Crespo y preguntas de esa ciudad. Se editan en `src/lib/zonas.ts` (distancias aproximadas: verificarlas).
+- **`/guias`**: artículos informativos ("qué es una carrocería térmica", "isotérmica o refrigerada"). Se agregan en `src/lib/guias.ts`.
+- **`/llms.txt`**: resumen del sitio para buscadores con IA.
+- El plan de acciones fuera del sitio (Google Business, directorios, reseñas, enlaces) está en el documento "Plan SEO: Carrocerías térmicas Graas".
+
 ### Ya incluido (funciona aunque Supabase y Cloudinary todavía no estén conectados)
 - **Títulos, descripciones y URL canónica únicos** en cada página, con la palabra clave y la zona ("en Entre Ríos", "en Crespo").
 - **`/sitemap.xml`** automático (incluye cada carrocería y cada usado, con sus fotos) y **`/robots.txt`** (bloquea `/admin` y `/api`).

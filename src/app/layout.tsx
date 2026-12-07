@@ -16,20 +16,20 @@ const saira = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(config.siteUrl),
   title: {
-    default: "Carrocerías Graas | Carrocerías y furgones térmicos en Crespo, Entre Ríos",
+    default: "Carrocerías Graas | Carrocerías térmicas y metálicas en Entre Ríos",
     template: "%s | Carrocerías Graas",
   },
   description:
-    "Fábrica de carrocerías desde 1985 en el Parque Industrial de Crespo, Entre Ríos. Furgones térmicos, baranda volcable, sider y más, a medida de tu chasis. Usados, reparaciones y service.",
+    "Fábrica de carrocerías desde 1985 en el Parque Industrial de Crespo, Entre Ríos. Fábrica de carrocerías térmicas y metálicas en Crespo, Entre Ríos, desde 1985. A medida de tu chasis, homologadas, con usados y service propio.",
   keywords: [
+    "carrocería térmica",
+    "carrocerías térmicas",
+    "carrocería térmica Entre Ríos",
+    "furgón térmico",
+    "carrocería isotérmica",
     "carrocerías Entre Ríos",
     "carrocerías Crespo",
-    "furgón térmico",
     "carrocería baranda volcable",
-    "carrocería sider",
-    "carrocería térmica",
-    "furgón isotérmico",
-    "furgón térmico Entre Ríos",
     "carrocerías usadas",
     "Graas",
   ],

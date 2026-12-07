@@ -20,7 +20,7 @@ export function businessJsonLd(s: Settings) {
         name: s.company_name,
         legalName: s.legal_name ?? undefined,
         description:
-          "Fábrica de carrocerías para camiones desde 1985 en el Parque Industrial de Crespo, Entre Ríos. Furgones térmicos e isotérmicos, carrocerías metálicas, usados y reparaciones.",
+          "Fábrica de carrocerías térmicas y metálicas para camiones desde 1985 en el Parque Industrial de Crespo, Entre Ríos. Carrocerías térmicas e isotérmicas a medida, usados y reparaciones.",
         url: config.siteUrl,
         logo: `${config.siteUrl}/brand/logo-graas.png`,
         image: `${config.siteUrl}/og?title=${encodeURIComponent("Carrocerías hechas para trabajar")}`,
@@ -36,13 +36,17 @@ export function businessJsonLd(s: Settings) {
           addressCountry: "AR",
         },
         hasMap: s.maps_query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.maps_query)}` : undefined,
-        areaServed: AREAS.map((name) => ({ "@type": "City", name })),
+        areaServed: [
+          ...AREAS.map((name) => ({ "@type": "City", name })),
+          ...["Entre Ríos", "Santa Fe", "Corrientes", "Buenos Aires"].map((name) => ({ "@type": "State", name })),
+        ],
         contactPoint: s.whatsapp
           ? [{ "@type": "ContactPoint", contactType: "sales", telephone: `+${s.whatsapp}`, areaServed: "AR", availableLanguage: "es" }]
           : undefined,
         sameAs: [s.instagram, s.facebook].filter(Boolean),
-        knowsAbout: ["Carrocerías para camiones", "Furgones térmicos", "Furgones isotérmicos", "Carrocerías baranda volcable", "Carrocerías sider", "Reparación de carrocerías"],
+        knowsAbout: ["Carrocerías térmicas", "Carrocerías para camiones", "Furgones térmicos", "Furgones isotérmicos", "Carrocerías baranda volcable", "Carrocerías sider", "Reparación de carrocerías"],
         makesOffer: [
+          "Fabricación de carrocerías térmicas",
           "Fabricación de furgones térmicos e isotérmicos",
           "Fabricación de carrocerías baranda volcable",
           "Fabricación de carrocerías sider",

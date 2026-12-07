@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // La página de térmicos pasó a /carrocerias-termicas (la búsqueda principal). Redirección permanente.
+  async redirects() {
+    return [
+      { source: "/termicos", destination: "/carrocerias-termicas", permanent: true },
+      { source: "/termicos/:path*", destination: "/carrocerias-termicas/:path*", permanent: true },
+      { source: "/furgones-termicos", destination: "/carrocerias-termicas", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
