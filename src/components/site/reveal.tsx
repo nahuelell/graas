@@ -46,7 +46,7 @@ export function RevealImage({ children, className, delay = 0 }: { children: Reac
       transition={{ duration: 1.3, delay, ease: EASE }}
     >
       <motion.div
-        className="h-full w-full"
+        className="relative h-full w-full"
         initial={reduce ? false : { scale: 1.08 }}
         whileInView={{ scale: 1 }}
         viewport={{ once: true, margin: "0px 0px -10% 0px" }}

@@ -61,7 +61,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-AR" className={saira.variable}>
+    <html lang="es-AR" className={saira.variable} suppressHydrationWarning>
       <body>
         {children}
         <Analytics />

@@ -4,6 +4,7 @@ import { ContactForm } from "@/components/site/contact-form";
 import { Hero } from "@/components/site/hero";
 import { AutoFade } from "@/components/site/auto-fade";
 import { Intro, IntroGate } from "@/components/site/intro";
+import { RouteTruck } from "@/components/site/route-truck";
 import { MediaImage } from "@/components/site/media-image";
 import { Reveal, RevealImage, RevealLines } from "@/components/site/reveal";
 import { ThermalSplit } from "@/components/site/thermal-showcase";
@@ -34,6 +35,7 @@ export default async function HomePage() {
         images={settings.hero_images}
         whatsapp={wa}
       />
+      <RouteTruck />
 
       {/* Presentación */}
       <section className="py-24 sm:py-32">

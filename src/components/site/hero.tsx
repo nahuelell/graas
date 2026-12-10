@@ -91,10 +91,9 @@ export function Hero({
           </AnimatePresence>
           <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(13,13,15,0.85)_0%,rgba(13,13,15,0)_40%)] md:bg-[linear-gradient(to_top,rgba(10,11,12,0.88)_0%,rgba(10,11,12,0.35)_45%,rgba(10,11,12,0.15)_70%,rgba(10,11,12,0.45)_100%)]" />
         </motion.div>
-        <GraasMarquee show={show} />
       </div>
 
-      <div className="container-x pb-12 pt-8 md:pb-10 md:pt-40">
+      <div className="container-x pb-10 pt-8 md:pb-8 md:pt-40">
         {kicker && (
           <motion.p
             className="label mb-5 text-[0.8rem]"
@@ -140,26 +139,27 @@ export function Hero({
 
         </div>
       </div>
+      <GraasMarquee show={show} />
     </section>
   );
 }
 
-/** "GRAAS" en amarillo, translúcido, pasando lento por delante de las fotos. */
+/** "GRAAS" en amarillo, translúcido, pasando lento al pie de la portada (asoma cortado por el borde). */
 function GraasMarquee({ show }: { show: boolean }) {
-  const row = Array.from({ length: 4 });
+  const row = Array.from({ length: 5 });
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden md:top-[30%]"
-      initial={{ opacity: 0 }}
-      animate={show ? { opacity: 1 } : undefined}
-      transition={{ duration: 1.6, delay: 0.6, ease: "easeOut" }}
+      className="pointer-events-none relative h-[0.62em] select-none overflow-hidden text-[20vw] md:text-[13vh]"
+      initial={{ opacity: 0, y: "30%" }}
+      animate={show ? { opacity: 1, y: "0%" } : undefined}
+      transition={{ duration: 1.6, delay: 1, ease: EASE }}
     >
-      <div className="graas-marquee flex w-max text-brand opacity-[0.26]">
+      <div className="graas-marquee flex w-max text-brand opacity-[0.22]">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex shrink-0">
             {row.map((_, i) => (
-              <GraasWordmark key={i} className="mr-[0.55em] h-[1em] w-auto shrink-0 text-[24vw] md:text-[19vh]" />
+              <GraasWordmark key={i} className="mr-[0.45em] h-[1em] w-auto shrink-0" />
             ))}
           </div>
         ))}
@@ -167,4 +167,3 @@ function GraasMarquee({ show }: { show: boolean }) {
     </motion.div>
   );
 }
-
