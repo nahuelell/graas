@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, Star, Trash2, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, Crosshair, ImagePlus, LoaderCircle, Ruler, Star, Trash2, Video } from "lucide-react";
+import { FocusEditor, focusStyle, type Crop } from "./focus-editor";
 import type { MediaAsset } from "@/lib/types";
 import { mediaUrl } from "@/lib/cloudinary";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,7 @@ const MAX_SIDE = 2400;
 
 /** Achica fotos muy pesadas en el navegador antes de subirlas (más rápido desde el celular). */
 async function shrink(file: File): Promise<Blob> {
-  if (!file.type.startsWith("image/") || file.type === "image/gif" || file.size < 2_500_000) return file;
+  if (!file.type.startsWith("image/") || /gif|svg|png/.test(file.type) || file.size < 2_500_000) return file;
   try {
     const bmp = await createImageBitmap(file);
     const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
@@ -61,7 +62,19 @@ export function ImageUploader({
   max = 20,
   label = "Subir fotos",
   onChange,
+  aspect = "1/1",
+  fit = "cover",
+  guide,
+  crops,
 }: {
+  /** Proporción del recuadro, igual a cómo se ve en la web (ej: "16/9", "4/3"). */
+  aspect?: string;
+  /** "contain" para logos: se ve entera, sin recortar. */
+  fit?: "cover" | "contain";
+  /** Dónde se ve y medida ideal, para mostrarle al usuario. */
+  guide?: { where: string; size: string };
+  /** Recortes con los que se muestra en la web (para el editor de encuadre). */
+  crops?: Crop[];
   name?: string;
   onChange?: (items: MediaAsset[]) => void;
   initial?: MediaAsset[];
@@ -86,6 +99,10 @@ export function ImageUploader({
   }, [items]);
   const [uploading, setUploading] = useState<Uploading[]>([]);
   const [drag, setDrag] = useState(false);
+  const [editing, setEditing] = useState<number | null>(null);
+  const canFocus = fit === "cover" && !accept.startsWith("video");
+  const frames: Crop[] = crops?.length ? crops : [{ label: "Así se ve en la web", aspect }];
+  const setFocus = (i: number, focus: { x: number; y: number }) => setItems((cur) => cur.map((it, k) => (k === i ? { ...it, focus } : it)));
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -130,21 +147,44 @@ export function ImageUploader({
   const makeCover = (i: number) => setItems((cur) => [cur[i], ...cur.filter((_, k) => k !== i)]);
   const remove = (i: number) => setItems((cur) => cur.filter((_, k) => k !== i));
   const isVideo = accept.startsWith("video");
+  const [aw, ah] = aspect.split("/").map(Number);
+  const wide = aw / (ah || 1) >= 1.5;
 
   return (
     <div>
       {name && <input type="hidden" name={name} value={JSON.stringify(items)} />}
-      <div className={multiple ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" : "grid max-w-56 grid-cols-1 gap-3"}>
+      {guide && (
+        <div className="mb-4 flex items-start gap-3 rounded-xl border border-line bg-ink px-4 py-3 text-sm">
+          <Ruler className="mt-0.5 size-4 shrink-0 text-brand" />
+          <p className="leading-relaxed text-muted">
+            <span className="font-semibold text-white">Se ve en:</span> {guide.where}
+            <br />
+            <span className="font-semibold text-white">Medida ideal:</span> {guide.size}
+            {canFocus && <span className="text-dim"> · Con <Crosshair className="inline size-3.5 align-[-2px]" /> elegís qué parte de la foto no se corta.</span>}
+          </p>
+        </div>
+      )}
+      <div
+        className={cn(
+          "grid gap-3",
+          !multiple ? (wide ? "max-w-sm grid-cols-1" : "max-w-56 grid-cols-1") : wide ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+        )}
+      >
         {items.map((it, i) => (
-          <div key={it.public_id} className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-ink">
+          <div key={it.public_id} className={cn("group relative overflow-hidden rounded-xl border border-line", fit === "contain" ? "bg-[#0d0d0f]" : "bg-ink")} style={{ aspectRatio: aspect }}>
             {it.resource_type === "video" ? (
               <video src={it.url} className="h-full w-full object-cover" muted playsInline />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={mediaUrl(it, 400)} alt="" className="h-full w-full object-cover" />
+              <img
+                src={mediaUrl(it, 600)}
+                alt=""
+                className={cn("h-full w-full", fit === "contain" ? "object-contain p-3" : "object-cover")}
+                style={fit === "cover" ? focusStyle(it.focus) : undefined}
+              />
             )}
             {multiple && i === 0 && (
-              <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-[0.6rem] font-bold text-ink uppercase">Portada</span>
+              <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-[0.6rem] font-bold text-on-brand uppercase">Portada</span>
             )}
             <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-ink to-transparent p-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
               {multiple ? (
@@ -154,13 +194,18 @@ export function ImageUploader({
                   {i > 0 && <IconBtn label="Usar de portada" onClick={() => makeCover(i)}><Star className="size-3.5" /></IconBtn>}
                 </div>
               ) : <span />}
-              <IconBtn label="Quitar" danger onClick={() => remove(i)}><Trash2 className="size-3.5" /></IconBtn>
+              <div className="flex gap-1">
+                {canFocus && it.resource_type !== "video" && (
+                  <IconBtn label="Encuadrar: elegir qué parte no se corta" onClick={() => setEditing(i)}><Crosshair className="size-3.5" /></IconBtn>
+                )}
+                <IconBtn label="Quitar" danger onClick={() => remove(i)}><Trash2 className="size-3.5" /></IconBtn>
+              </div>
             </div>
           </div>
         ))}
 
         {uploading.map((u) => (
-          <div key={u.key} className="relative grid aspect-square place-items-center overflow-hidden rounded-xl border border-line bg-ink p-3 text-center">
+          <div key={u.key} className="relative grid place-items-center overflow-hidden rounded-xl border border-line bg-ink p-3 text-center" style={{ aspectRatio: aspect }}>
             {u.error ? (
               <p className="text-xs text-red-300">{u.name}: {u.error}</p>
             ) : (
@@ -180,8 +225,9 @@ export function ImageUploader({
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
             onDragLeave={() => setDrag(false)}
             onDrop={(e) => { e.preventDefault(); setDrag(false); handleFiles(e.dataTransfer.files); }}
+            style={{ aspectRatio: aspect }}
             className={cn(
-              "flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed text-sm font-semibold transition",
+              "flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-3 text-center text-sm font-semibold transition",
               drag ? "border-brand bg-brand/10 text-brand" : "border-line text-muted hover:border-brand hover:text-brand",
             )}
           >
@@ -203,7 +249,19 @@ export function ImageUploader({
         }}
       />
       {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
+      {editing !== null && items[editing] && (
+        <FocusEditor
+          asset={items[editing]}
+          crops={frames}
+          onClose={() => setEditing(null)}
+          onSave={(focus) => {
+            setFocus(editing, focus);
+            setEditing(null);
+          }}
+        />
+      )}
       {multiple && items.length > 1 && <p className="mt-3 text-xs text-dim">La primera foto es la portada. Usá las flechas o la estrella para reordenar.</p>}
+      {items.length > 0 && <p className="mt-2 text-xs text-dim">Los cambios se aplican al tocar Guardar.</p>}
     </div>
   );
 }
@@ -215,7 +273,7 @@ function IconBtn({ children, label, onClick, danger }: { children: React.ReactNo
       title={label}
       aria-label={label}
       onClick={onClick}
-      className={cn("grid size-7 place-items-center rounded-lg bg-ink/90 text-white transition", danger ? "hover:bg-red-500" : "hover:bg-brand hover:text-ink")}
+      className={cn("grid size-7 place-items-center rounded-lg bg-ink/90 text-white transition", danger ? "hover:bg-red-500" : "hover:bg-brand hover:text-on-brand")}
     >
       {children}
     </button>

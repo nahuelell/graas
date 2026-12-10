@@ -26,7 +26,7 @@ export default async function HomePage() {
   return (
     <>
       <IntroGate />
-      <Intro />
+      <Intro logo={settings.logo} />
       <Hero
         title={settings.hero_title || "Carrocerías\nhechas para\ntrabajar"}
         kicker={settings.hero_kicker || ""}
@@ -126,7 +126,7 @@ export default async function HomePage() {
       {/* Nosotros */}
       <section id="nosotros" className="bg-surface py-24 sm:py-32">
         <div className="container-x grid items-start gap-14 lg:grid-cols-2 lg:gap-20">
-          <RevealImage className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-paper-2">
+          <RevealImage className="relative aspect-[4/3] overflow-hidden rounded-[4px] bg-paper-2 sm:aspect-[4/5]">
             <AutoFade images={settings.about_images} alt="Taller de Carrocerías Graas" sizes="(min-width:1024px) 45vw, 100vw" interval={5000} />
           </RevealImage>
           <div className="lg:pt-10">

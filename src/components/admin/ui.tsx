@@ -23,7 +23,7 @@ export function Toggle({ name, defaultChecked, label, hint }: { name: string; de
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-ink p-4 transition hover:border-white/20">
       <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer sr-only" />
-      <span className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-panel-2 transition peer-checked:bg-brand after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5" />
+      <span className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-panel-2 transition peer-checked:bg-brand after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-[#fff] after:transition peer-checked:after:translate-x-5" />
       <span>
         <span className="block text-sm font-semibold">{label}</span>
         {hint && <span className="block text-xs text-dim">{hint}</span>}

@@ -208,7 +208,7 @@ values (
   'Hugo Graas e Hijos S.R.L.',
   '343 495-0909',
   '5493434157700',
-  'contacto@hugograas.com.ar',
+  'contacto@graas.com.ar',
   'Santiago Eichhorn 235, Parque Industrial',
   'Crespo, Entre Ríos (3116)',
   'Lunes a viernes de 7 a 17 h',
@@ -333,13 +333,20 @@ alter table public.settings add column if not exists team jsonb not null default
 
 
 -- ============================================================================
+--  Logo subible desde el panel (Ajustes → Logo)
+--  Corré este archivo en Supabase → SQL Editor (se puede repetir sin problema).
+--  Si queda vacío, la web usa el logo oficial en vectores.
+-- ============================================================================
+alter table public.settings add column if not exists logo jsonb; -- { public_id, url, width, height }
+
+-- ============================================================================
 --  ÚLTIMO PASO: dar permisos de administrador
 --  1) Supabase → Authentication → Users → Add user → Create new user
---       Email:    graascarrocerias@hugograas.com.ar
+--       Email:    graascarrocerias@graas.com.ar
 --       Password: mínimo 6 caracteres (ej: Graas2026!)
 --       Marcar "Auto Confirm User"
 --  2) Después ejecutá SOLO estas 3 líneas (sacales los "--", seleccionalas y Run):
 -- ============================================================================
 -- insert into public.admins (user_id, name)
--- select id, 'Graas' from auth.users where email = 'graascarrocerias@hugograas.com.ar'
+-- select id, 'Graas' from auth.users where email = 'graascarrocerias@graas.com.ar'
 -- on conflict (user_id) do nothing;

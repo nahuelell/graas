@@ -12,7 +12,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <JsonLd data={businessJsonLd(settings)} />
-      <Header whatsapp={wa} />
+      <Header whatsapp={wa} logo={settings.logo} />
       <main>{children}</main>
       <Footer settings={settings} />
 

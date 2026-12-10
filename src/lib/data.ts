@@ -26,6 +26,7 @@ export async function getSettings(): Promise<Settings> {
   if (!Array.isArray(merged.hero_images)) merged.hero_images = [];
   if (!Array.isArray(merged.about_images) || merged.about_images.length === 0) merged.about_images = demoSettings.about_images;
   if (!Array.isArray(merged.team)) merged.team = [];
+  if (!merged.logo?.url) merged.logo = null;
   return merged;
 }
 

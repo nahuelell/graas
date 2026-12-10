@@ -9,7 +9,7 @@ const vercelProduction = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const config = {
   siteUrl: (
     process.env.NEXT_PUBLIC_SITE_URL ||
-    (vercelProduction ? `https://${vercelProduction}` : "https://hugograas.com.ar")
+    (vercelProduction ? `https://${vercelProduction}` : "https://graas.com.ar")
   ).replace(/\/$/, ""),
   supabaseUrl,
   supabaseAnonKey,

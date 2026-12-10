@@ -5,6 +5,8 @@ export type MediaAsset = {
   height?: number;
   resource_type?: "image" | "video";
   alt?: string;
+  /** Punto que no se corta al recortar la foto (0–100 %). */
+  focus?: { x: number; y: number };
 };
 
 export type Spec = { label: string; value: string };
@@ -87,6 +89,8 @@ export type Settings = {
   jobs_email: string | null;
   about_images: MediaAsset[];
   team: TeamMember[];
+  /** Logo subido desde el panel. Si está vacío se usa el logo oficial en vectores. */
+  logo: MediaAsset | null;
   updated_at: string;
 };
 

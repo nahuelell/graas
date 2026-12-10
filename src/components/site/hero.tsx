@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MediaAsset } from "@/lib/types";
 import { useIntroSeen } from "./intro";
 import { MediaImage } from "./media-image";
+import { GraasWordmark } from "../brand-logo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const INTERVAL = 6500;
@@ -54,40 +55,46 @@ export function Hero({
   const lines = title.split(/\n+/).map((l) => l.trim()).filter(Boolean);
 
   return (
-    <section ref={ref} className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-ink text-white">
-      {/* Fotos */}
-      <motion.div
-        className="absolute inset-0 -z-10"
-        style={reduce ? undefined : { y: bgY }}
-        initial={{ clipPath: "inset(6% 4% 6% 4% round 6px)" }}
-        animate={show ? { clipPath: "inset(0% 0% 0% 0% round 0px)" } : undefined}
-        transition={{ duration: 1.4, ease: EASE }}
-      >
-        <AnimatePresence initial={false}>
-          {total > 0 && (
-            <motion.div
-              key={slides[index].public_id + index}
-              className="absolute inset-0"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1.4, ease: "easeInOut" }}
-            >
+    <section
+      ref={ref}
+      className="relative isolate overflow-hidden bg-ink text-white md:flex md:min-h-[100svh] md:flex-col md:justify-end"
+    >
+      {/* Fotos: en el celular van en un recuadro 4:3 bajo el menú (se ven enteras); en computadora, pantalla completa */}
+      <div className="relative mt-[4.75rem] aspect-[4/3] overflow-hidden md:absolute md:inset-0 md:-z-10 md:mt-0 md:aspect-auto">
+        <motion.div
+          className="absolute inset-0"
+          style={reduce ? undefined : { y: bgY }}
+          initial={{ clipPath: "inset(6% 4% 6% 4% round 6px)" }}
+          animate={show ? { clipPath: "inset(0% 0% 0% 0% round 0px)" } : undefined}
+          transition={{ duration: 1.4, ease: EASE }}
+        >
+          <AnimatePresence initial={false}>
+            {total > 0 && (
               <motion.div
+                key={slides[index].public_id + index}
                 className="absolute inset-0"
-                initial={{ scale: 1.06 }}
-                animate={show ? { scale: 1 } : undefined}
-                transition={{ duration: INTERVAL / 1000 + 1.4, ease: "linear" }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.4, ease: "easeInOut" }}
               >
-                <MediaImage asset={slides[index]} alt={slides[index].alt || "Carrocerías Graas"} fill priority={index === 0} sizes="100vw" className="object-cover" />
+                <motion.div
+                  className="absolute inset-0"
+                  initial={{ scale: 1.06 }}
+                  animate={show ? { scale: 1 } : undefined}
+                  transition={{ duration: INTERVAL / 1000 + 1.4, ease: "linear" }}
+                >
+                  <MediaImage asset={slides[index]} alt={slides[index].alt || "Carrocerías Graas"} fill priority={index === 0} sizes="100vw" className="object-cover" />
+                </motion.div>
               </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,11,12,0.88)_0%,rgba(10,11,12,0.35)_45%,rgba(10,11,12,0.15)_70%,rgba(10,11,12,0.45)_100%)]" />
-      </motion.div>
+            )}
+          </AnimatePresence>
+          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(13,13,15,0.85)_0%,rgba(13,13,15,0)_40%)] md:bg-[linear-gradient(to_top,rgba(10,11,12,0.88)_0%,rgba(10,11,12,0.35)_45%,rgba(10,11,12,0.15)_70%,rgba(10,11,12,0.45)_100%)]" />
+        </motion.div>
+        <GraasMarquee show={show} />
+      </div>
 
-      <div className="container-x pb-10 pt-40">
+      <div className="container-x pb-12 pt-8 md:pb-10 md:pt-40">
         {kicker && (
           <motion.p
             className="label mb-5 text-[0.8rem]"
@@ -136,3 +143,28 @@ export function Hero({
     </section>
   );
 }
+
+/** "GRAAS" en amarillo, translúcido, pasando lento por delante de las fotos. */
+function GraasMarquee({ show }: { show: boolean }) {
+  const row = Array.from({ length: 4 });
+  return (
+    <motion.div
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden md:top-[30%]"
+      initial={{ opacity: 0 }}
+      animate={show ? { opacity: 1 } : undefined}
+      transition={{ duration: 1.6, delay: 0.6, ease: "easeOut" }}
+    >
+      <div className="graas-marquee flex w-max text-brand opacity-[0.26]">
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex shrink-0">
+            {row.map((_, i) => (
+              <GraasWordmark key={i} className="mr-[0.55em] h-[1em] w-auto shrink-0 text-[24vw] md:text-[19vh]" />
+            ))}
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+

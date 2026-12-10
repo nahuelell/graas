@@ -22,7 +22,7 @@ export default async function DashboardPage() {
       <PageTitle title={`Hola, ${admin.name}`} description="¿Qué querés actualizar hoy?" />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Link href="/admin/usados/nuevo" className="group flex items-center justify-between rounded-2xl bg-brand p-6 text-ink transition hover:brightness-105">
+        <Link href="/admin/usados/nuevo" className="group flex items-center justify-between rounded-2xl bg-brand p-6 text-on-brand transition hover:brightness-105">
           <span>
             <span className="block text-xs font-bold tracking-widest uppercase opacity-70">Acción rápida</span>
             <span className="h-display mt-1 block text-3xl">Subir un usado</span>
@@ -34,7 +34,7 @@ export default async function DashboardPage() {
             <span className="block text-xs font-bold tracking-widest text-muted uppercase">Acción rápida</span>
             <span className="h-display mt-1 block text-3xl">Cargar una entrega</span>
           </span>
-          <span className="grid size-12 place-items-center rounded-full bg-brand text-ink transition group-hover:rotate-90"><Plus /></span>
+          <span className="grid size-12 place-items-center rounded-full bg-brand text-on-brand transition group-hover:rotate-90"><Plus /></span>
         </Link>
       </div>
 

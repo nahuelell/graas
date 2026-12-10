@@ -33,7 +33,11 @@ function json<T>(f: FormData, k: string, fallback: T): T {
   }
 }
 const cleanSpecs = (specs: Spec[]) => specs.filter((s) => s.label?.trim() && s.value?.trim()).map((s) => ({ label: s.label.trim(), value: s.value.trim() }));
-const cleanMedia = (items: MediaAsset[]) => items.filter((m) => m?.url && m?.public_id);
+const clampPct = (n: unknown) => Math.min(100, Math.max(0, Math.round(Number(n) || 0)));
+const cleanMedia = (items: MediaAsset[]) =>
+  (Array.isArray(items) ? items : [])
+    .filter((m) => m?.url && m?.public_id)
+    .map((m) => (m.focus ? { ...m, focus: { x: clampPct(m.focus.x), y: clampPct(m.focus.y) } } : m));
 
 function removedAssets(before: MediaAsset[] = [], after: MediaAsset[] = []) {
   const keep = new Set(after.map((a) => a.public_id));
@@ -204,7 +208,7 @@ export async function setUsadoStatus(id: string, status: string) {
 export async function saveSettings(_prev: FormState, f: FormData): Promise<FormState> {
   await requireAdmin();
   const supabase = await createSessionClient();
-  const { data: before } = await supabase.from("settings").select("hero_images, about_images, team").eq("id", 1).maybeSingle();
+  const { data: before } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
   const heroImages = cleanMedia(json<MediaAsset[]>(f, "hero_images", [])).slice(0, 10);
   const aboutImages = cleanMedia(json<MediaAsset[]>(f, "about_images", [])).slice(0, 10);
   const team = json<TeamMember[]>(f, "team", [])
@@ -214,8 +218,9 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
       id: String(m.id || Math.random().toString(36).slice(2, 10)),
       name: m.name.trim().slice(0, 80),
       role: m.role?.trim().slice(0, 80) || null,
-      photo: m.photo?.url && m.photo?.public_id ? m.photo : null,
+      photo: m.photo?.url && m.photo?.public_id ? cleanMedia([m.photo])[0] : null,
     }));
+  const logo = cleanMedia(json<MediaAsset[]>(f, "logo", []))[0] ?? null;
   const payload = {
     id: 1,
     company_name: str(f, "company_name") || "Carrocerías Graas",
@@ -238,17 +243,32 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     hero_images: heroImages,
     about_images: aboutImages,
     team,
+    logo,
   };
-  const { error } = await supabase.from("settings").upsert(payload);
+  let { error } = await supabase.from("settings").upsert(payload);
+  let logoMissing = false;
+  if (error && /logo/.test(error.message)) {
+    // Falta correr supabase/004-logo.sql: guardamos el resto igual.
+    const { logo: _omit, ...rest } = payload;
+    void _omit;
+    logoMissing = true;
+    ({ error } = await supabase.from("settings").upsert(rest));
+  }
   if (error) return { ok: false, message: error.message };
   const teamPhotos = (list: TeamMember[] | null | undefined) => (list ?? []).map((m) => m.photo).filter(Boolean) as MediaAsset[];
   await destroyAssets(
     removedAssets(
-      [...((before?.hero_images as MediaAsset[]) ?? []), ...((before?.about_images as MediaAsset[]) ?? []), ...teamPhotos(before?.team as TeamMember[])],
-      [...heroImages, ...aboutImages, ...teamPhotos(team)],
+      [
+        ...((before?.hero_images as MediaAsset[]) ?? []),
+        ...((before?.about_images as MediaAsset[]) ?? []),
+        ...teamPhotos(before?.team as TeamMember[]),
+        ...(before?.logo ? [before.logo as MediaAsset] : []),
+      ],
+      [...heroImages, ...aboutImages, ...teamPhotos(team), ...(logo && !logoMissing ? [logo] : [])],
     ),
   );
   updateTag(TAGS.settings);
+  if (logoMissing && logo) return { ok: false, message: "Se guardó todo menos el logo: falta correr supabase/004-logo.sql en Supabase." };
   return { ok: true, message: "Ajustes guardados. Ya se ven en la web." };
 }
 

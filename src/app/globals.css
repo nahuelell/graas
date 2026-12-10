@@ -30,6 +30,7 @@
   --color-line: #2c2c31;
   --color-muted: #a3a3ab;
   --color-dim: #6b6b73;
+  --color-on-brand: #0d0d0f; /* texto sobre amarillo (no cambia con el tema) */
 
   --font-sans: var(--font-saira), system-ui, sans-serif;
   --font-display: var(--font-saira), system-ui, sans-serif;
@@ -97,7 +98,7 @@
   @apply text-xs font-bold tracking-[0.18em] text-brand uppercase;
 }
 @utility btn-brand {
-  @apply btn bg-brand text-ink hover:bg-white;
+  @apply btn bg-brand text-on-brand hover:bg-brand-dark;
 }
 @utility btn-ghost {
   @apply btn border border-white/40 text-white hover:border-brand hover:text-brand;
@@ -107,6 +108,52 @@
 }
 @utility card {
   @apply rounded-2xl border border-line bg-panel;
+}
+
+/*
+  Panel: modo día / noche (botón sol y luna).
+  El panel usa los tokens ink/panel/line/muted/dim y texto "white"; en modo día se reasignan.
+*/
+[data-admin-theme] {
+  color-scheme: dark;
+  transition: background-color 0.3s, color 0.3s;
+}
+[data-admin-theme="light"] {
+  color-scheme: light;
+  --color-ink: #f3f3f0;
+  --color-ink-2: #ffffff;
+  --color-panel: #ffffff;
+  --color-panel-2: #e9e9e4;
+  --color-line: #dcdcd5;
+  --color-muted: #52525a;
+  --color-dim: #85858d;
+  --color-white: #151517;
+  --color-red-300: #b42318;
+}
+[data-admin-theme="light"] .text-brand,
+[data-admin-theme="light"] .kicker {
+  color: #946300;
+}
+[data-admin-theme="light"] .card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+/* GRAAS que pasa por la portada */
+@keyframes graas-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.graas-marquee {
+  animation: graas-marquee 90s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .graas-marquee {
+    animation: none;
+  }
 }
 
 /* La intro no se muestra si ya se vio en la sesión o si el usuario prefiere menos movimiento */

@@ -6,6 +6,7 @@ import { ExternalLink } from "lucide-react";
 import { saveProduct, saveSettings, saveTrabajo, saveUsado, type FormState } from "@/app/admin/actions";
 import { CATEGORIES } from "@/lib/catalog";
 import type { Product, Settings, Trabajo, Usado } from "@/lib/types";
+import { BrandLogo } from "@/components/brand-logo";
 import { ImageUploader } from "./image-uploader";
 import { SpecsEditor } from "./specs-editor";
 import { TeamEditor } from "./team-editor";
@@ -46,7 +47,14 @@ export function UsadoForm({ usado }: { usado?: Usado | null }) {
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
           <Section title="Fotos" description="Subí varias fotos. La primera es la portada.">
-            <ImageUploader name="images" folder="usados" initial={usado?.images ?? []} />
+            <ImageUploader
+              name="images"
+              folder="usados"
+              initial={usado?.images ?? []}
+              aspect="4/3"
+              guide={{ where: "tarjeta del listado de Usados y galería de la unidad (recorte 4:3, horizontal).", size: "1600 × 1200 px o más, horizontal." }}
+              crops={[{ label: "Tarjeta y galería (4:3)", aspect: "4/3" }]}
+            />
           </Section>
           <Section title="Datos de la unidad">
             <Field label="Título *"><input name="title" required defaultValue={usado?.title} placeholder="Ej: Baranda volcable 5,40 m" className={inputCls} /></Field>
@@ -97,7 +105,18 @@ export function ProductForm({ product }: { product?: Product | null }) {
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
           <Section title="Fotos (hasta 5)" description="En la web pasan solas, una detrás de otra. La primera es la portada.">
-            <ImageUploader name="images" folder="catalogo" max={5} initial={product?.images ?? []} />
+            <ImageUploader
+              name="images"
+              folder="catalogo"
+              max={5}
+              initial={product?.images ?? []}
+              aspect="4/3"
+              guide={{ where: "tarjeta del catálogo y galería del modelo (4:3). La 1.ª de un térmico también va de banner en la página de térmicos (2:1).", size: "1600 × 1200 px o más, horizontal." }}
+              crops={[
+                { label: "Tarjeta y galería (4:3)", aspect: "4/3" },
+                { label: "Banner de térmicos en computadora (2:1)", aspect: "2/1" },
+              ]}
+            />
           </Section>
           <Section title="Contenido">
             <Field label="Nombre *"><input name="title" required defaultValue={product?.title} placeholder="Ej: Furgón térmico" className={inputCls} /></Field>
@@ -136,7 +155,17 @@ export function TrabajoForm({ trabajo }: { trabajo?: Trabajo | null }) {
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
           <Section title="Fotos de la entrega">
-            <ImageUploader name="images" folder="trabajos" initial={trabajo?.images ?? []} />
+            <ImageUploader
+              name="images"
+              folder="trabajos"
+              initial={trabajo?.images ?? []}
+              aspect="4/5"
+              guide={{ where: "tarjeta de Trabajos entregados (vertical 4:5) y galería (4:3).", size: "1600 × 1200 px o más. Dejá el camión en el centro o usá el encuadre." }}
+              crops={[
+                { label: "Tarjeta (4:5)", aspect: "4/5" },
+                { label: "Galería (4:3)", aspect: "4/3" },
+              ]}
+            />
           </Section>
           <Section title="Datos">
             <Field label="Título *"><input name="title" required defaultValue={trabajo?.title} placeholder="Ej: Furgón térmico para lácteos" className={inputCls} /></Field>
@@ -166,10 +195,43 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
   const s = settings;
   return (
     <form action={action} className="space-y-6">
+      <Section title="Logo" description="Se usa en el menú, el pie de página y la apertura. Si no subís nada, queda el logo oficial en vectores.">
+        <div className="grid items-start gap-6 sm:grid-cols-[1fr_1fr]">
+          <ImageUploader
+            name="logo"
+            folder="sitio"
+            multiple={false}
+            label="Subir logo"
+            accept="image/png,image/svg+xml,image/webp"
+            initial={s?.logo ? [s.logo] : []}
+            aspect="3/1"
+            fit="contain"
+            guide={{ where: "menú de arriba, pie de página y apertura del sitio (sobre fondo negro).", size: "PNG o SVG con fondo transparente, horizontal, unos 1200 × 420 px. Letras claras." }}
+          />
+          <div>
+            <p className="mb-2 text-xs font-bold tracking-[0.15em] text-muted uppercase">Logo oficial (por defecto)</p>
+            <div className="grid aspect-[3/1] place-items-center rounded-xl border border-line bg-[#0d0d0f] p-5">
+              <BrandLogo className="h-full w-auto text-[#fff]" />
+            </div>
+          </div>
+        </div>
+      </Section>
       <div className="grid gap-6 xl:grid-cols-2">
         <Section title="Portada" description="Carrusel de fotos de fondo y textos principales del inicio.">
-          <Field label="Fotos de portada (máx. 10)" hint="La primera es la que aparece siempre al entrar: poné un furgón térmico. Después pasan solas las que haya cargadas. Fotos horizontales, de buena calidad.">
-            <ImageUploader name="hero_images" folder="sitio" max={10} label="Subir fotos" initial={s?.hero_images ?? []} />
+          <Field label="Fotos de portada (máx. 10)" hint="La primera es la que aparece siempre al entrar: poné un furgón térmico. Después pasan solas las que haya cargadas.">
+            <ImageUploader
+              name="hero_images"
+              folder="sitio"
+              max={10}
+              label="Subir fotos"
+              initial={s?.hero_images ?? []}
+              aspect="16/9"
+              guide={{ where: "fondo de la pantalla de inicio. En computadora ocupa toda la pantalla (16:9); en el celular se ve en un recuadro 4:3 arriba del título.", size: "1920 × 1080 px, horizontal." }}
+              crops={[
+                { label: "Computadora (pantalla completa)", aspect: "16/9" },
+                { label: "Celular", aspect: "4/3" },
+              ]}
+            />
           </Field>
           <Field label="Título grande" hint="Escribí cada renglón en una línea nueva.">
             <textarea name="hero_title" rows={3} defaultValue={s?.hero_title ?? "Carrocerías\nhechas para\ntrabajar."} className={inputCls + " text-lg font-semibold"} />
@@ -210,7 +272,19 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
       </div>
       <div className="grid gap-6 xl:grid-cols-2">
         <Section title="“Una empresa familiar”" description="Fotos de la sección Nosotros. Si cargás varias, pasan solas (hasta 10).">
-          <ImageUploader name="about_images" folder="sitio" max={10} label="Subir fotos" initial={s?.about_images ?? []} />
+          <ImageUploader
+            name="about_images"
+            folder="sitio"
+            max={10}
+            label="Subir fotos"
+            initial={s?.about_images ?? []}
+            aspect="4/5"
+            guide={{ where: "sección “Una empresa familiar” del inicio: vertical 4:5 en computadora, 4:3 en el celular.", size: "1600 × 1200 px o más. Usá el encuadre para que no se corte lo importante." }}
+            crops={[
+              { label: "Computadora (4:5)", aspect: "4/5" },
+              { label: "Celular (4:3)", aspect: "4/3" },
+            ]}
+          />
         </Section>
         <Section title="Nuestro equipo" description="Tarjetas con foto, nombre y puesto de la gente que trabaja en Graas. Cargá las que quieras.">
           <TeamEditor name="team" initial={s?.team ?? []} />

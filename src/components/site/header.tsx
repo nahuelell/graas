@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { MediaAsset } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
@@ -18,7 +19,7 @@ const NAV = [
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Header({ whatsapp }: { whatsapp: string }) {
+export function Header({ whatsapp, logo }: { whatsapp: string; logo?: MediaAsset | null }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -40,11 +41,11 @@ export function Header({ whatsapp }: { whatsapp: string }) {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,padding] duration-500",
-          overHero ? "border-b border-transparent py-6" : "border-b border-rule/80 bg-paper/90 py-3.5 backdrop-blur-md",
+          overHero ? "border-b border-transparent py-4 md:py-6" : "border-b border-rule/80 bg-paper/90 py-3.5 backdrop-blur-md",
         )}
       >
         <div className="container-x flex items-center justify-between gap-6">
-          <Logo size={overHero ? 40 : 34} />
+          <Logo logo={logo} compact={!overHero} />
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
             {NAV.map((item) => {
               const active = !item.href.includes("#") && pathname.startsWith(item.href);

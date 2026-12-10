@@ -25,12 +25,15 @@ export function TeamEditor({ name, initial = [] }: { name: string; initial?: Tea
   return (
     <div className="space-y-4">
       <input type="hidden" name={name} value={JSON.stringify(members)} />
+      <p className="text-xs text-dim">Fotos verticales (4:5), unos 800 × 1000 px. Con el botón de encuadre elegís que no se corte la cara.</p>
       {members.map((m, i) => (
         <div key={m.id} className="grid gap-4 rounded-xl border border-line bg-ink p-4 sm:grid-cols-[8rem_1fr]">
           <ImageUploader
             folder="sitio"
             multiple={false}
             label="Foto"
+            aspect="4/5"
+            crops={[{ label: "Tarjeta del equipo (4:5)", aspect: "4/5" }]}
             initial={m.photo ? [m.photo] : []}
             onChange={(items: MediaAsset[]) => update(m.id, { photo: items[0] ?? null })}
           />

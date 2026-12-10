@@ -125,7 +125,7 @@ export function ThermalLanding({
         </div>
         {cover && (
           <div className="container-x mt-14">
-            <RevealImage className="relative aspect-[16/8] overflow-hidden rounded-[4px] bg-paper-2">
+            <RevealImage className="relative aspect-[4/3] overflow-hidden sm:aspect-[2/1] rounded-[4px] bg-paper-2">
               <MediaImage asset={cover} alt={cover.alt || `Carrocería térmica fabricada por Graas${lugar}`} fill priority sizes="100vw" className="object-cover" />
             </RevealImage>
           </div>

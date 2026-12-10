@@ -22,7 +22,7 @@ export const demoSettings: Settings = {
   legal_name: "Hugo Graas e Hijos S.R.L.",
   phone: "343 495-0909",
   whatsapp: "5493434157700",
-  email: "contacto@hugograas.com.ar",
+  email: "contacto@graas.com.ar",
   address: "Santiago Eichhorn 235, Parque Industrial",
   city: "Crespo, Entre Ríos (3116)",
   hours: "Lunes a viernes de 7 a 17 h",
@@ -41,6 +41,7 @@ export const demoSettings: Settings = {
   jobs_email: null,
   about_images: [img("taller", "Soldadura en el taller de Graas")],
   team: [],
+  logo: null,
   updated_at: now,
 };
 

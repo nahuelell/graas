@@ -1,20 +1,17 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Settings } from "@/lib/types";
 import { telLink } from "@/lib/utils";
 import { ZONAS } from "@/lib/zonas";
 import { CurrentYear } from "./current-year";
 import { FacebookIcon, InstagramIcon } from "./icons";
+import { SiteLogo } from "./logo";
 
 export function Footer({ settings }: { settings: Settings }) {
   return (
     <footer className="border-t border-rule bg-ink-2 text-white">
       <div className="container-x grid gap-12 py-20 md:grid-cols-[1.5fr_1fr_1fr]">
         <div>
-          <div className="flex items-center gap-3">
-            <Image src="/brand/logo-graas.png" alt="" width={40} height={40} className="rounded-full" />
-            <span className="leading-tight"><span className="wide block text-lg font-bold uppercase">Graas</span><span className="label block">Carrocerías</span></span>
-          </div>
+          <SiteLogo logo={settings.logo} className="h-14" />
           <p className="mt-5 max-w-sm leading-relaxed text-white/60">
             Fábrica de carrocerías y furgones térmicos desde 1985, en el Parque Industrial de Crespo, Entre Ríos.
           </p>

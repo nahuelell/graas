@@ -36,7 +36,7 @@ Abrí http://localhost:3000. **Sin configurar nada**, el sitio funciona con dato
 
 ### Crear el usuario administrador
 
-El login es con **usuario y contraseña**. Por detrás, el usuario se convierte en un email interno: `graas` → `graas@hugograas.com.ar` (el dominio se define en `ADMIN_USER_DOMAIN`).
+El login es con **usuario y contraseña**. Por detrás, el usuario se convierte en un email interno: `graas` → `graas@graas.com.ar` (el dominio se define en `ADMIN_USER_DOMAIN`).
 
 ```bash
 npm run create-admin -- graas UnaClaveSegura123 "Hugo"
@@ -44,8 +44,8 @@ npm run create-admin -- graas UnaClaveSegura123 "Hugo"
 
 Se pueden crear varios usuarios. Si el usuario ya existe, el comando le cambia la contraseña.
 
-> Alternativa manual: en Supabase, **Authentication → Users → Add user** (email `graas@hugograas.com.ar`, marcar "Auto confirm"), y después en el SQL Editor:
-> `insert into admins (user_id, name) select id, 'Hugo' from auth.users where email = 'graas@hugograas.com.ar';`
+> Alternativa manual: en Supabase, **Authentication → Users → Add user** (email `graas@graas.com.ar`, marcar "Auto confirm"), y después en el SQL Editor:
+> `insert into admins (user_id, name) select id, 'Hugo' from auth.users where email = 'graas@graas.com.ar';`
 
 ---
 
@@ -77,13 +77,15 @@ Los CV se suben directo del navegador a Supabase (en Vercel un formulario no pue
 
 Para las fotos de "Una empresa familiar" y las tarjetas de **Nuestro equipo**, ejecutá también `supabase/003-nosotros-equipo.sql`.
 
+Para poder **subir un logo propio** desde Ajustes, ejecutá `supabase/004-logo.sql`. Si no lo subís, la web usa el logo oficial en vectores (`public/brand/logo-graas.svg`).
+
 ## 4. Variables de entorno
 
 Copiá `.env.example` como `.env.local` y completalo:
 
 | Variable | Para qué |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | URL final, ej. `https://hugograas.com.ar` (SEO, sitemap, Open Graph) |
+| `NEXT_PUBLIC_SITE_URL` | URL final, ej. `https://graas.com.ar` (SEO, sitemap, Open Graph) |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Conexión a Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Clave secreta (`sb_secret_...`). Para `npm run create-admin` y, en Vercel, para **adjuntar el CV** al email de postulaciones. Nunca con prefijo `NEXT_PUBLIC_`. |
 | `ADMIN_USER_DOMAIN` | Dominio que se agrega al usuario del login |
@@ -101,7 +103,7 @@ Copiá `.env.example` como `.env.local` y completalo:
 1. Subí el proyecto a un repositorio de GitHub.
 2. En https://vercel.com → **Add New → Project** → importá el repo.
 3. En **Environment Variables** cargá las del punto 4. `SUPABASE_SERVICE_ROLE_KEY` es opcional: solo hace falta para que el CV llegue adjunto al email.
-4. Deploy. Después, en **Settings → Domains**, agregá `hugograas.com.ar` y `www.hugograas.com.ar` y apuntá el DNS como indica Vercel.
+4. Deploy. Después, en **Settings → Domains**, agregá `graas.com.ar` y `www.graas.com.ar` y apuntá el DNS como indica Vercel.
 
 Cada vez que se guarda algo en el panel, la web se actualiza al instante (no hace falta volver a publicar).
 
@@ -127,10 +129,10 @@ Cada vez que se guarda algo en el panel, la web se actualiza al instante (no hac
 - **Imagen para compartir** en WhatsApp y redes generada automáticamente con el título de cada página (`/og?title=...`). Si el ítem tiene foto, se usa la foto.
 - **Velocidad**: imágenes optimizadas (WebP/AVIF), tipografía local sin bloqueos, páginas públicas pre-generadas.
 - **Un solo H1 por página**, textos alternativos en las fotos, `lang="es-AR"`, manifest e íconos.
-- **URL del sitio**: usa `NEXT_PUBLIC_SITE_URL`; si no está cargada, toma el dominio de producción de Vercel o, por defecto, `https://hugograas.com.ar`.
+- **URL del sitio**: usa `NEXT_PUBLIC_SITE_URL`; si no está cargada, toma el dominio de producción de Vercel o, por defecto, `https://graas.com.ar`.
 
 ### Al publicar
-1. **Google Search Console** → Agregar propiedad → método **Etiqueta HTML** → copiá el valor de `content` en la variable `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (Vercel → Settings → Environment Variables) y volvé a publicar. Verificá y enviá `https://hugograas.com.ar/sitemap.xml`. (También sirve el método por **registro DNS**, que no necesita la variable.)
+1. **Google Search Console** → Agregar propiedad → método **Etiqueta HTML** → copiá el valor de `content` en la variable `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (Vercel → Settings → Environment Variables) y volvé a publicar. Verificá y enviá `https://graas.com.ar/sitemap.xml`. (También sirve el método por **registro DNS**, que no necesita la variable.)
 2. **Google Business Profile**: reclamar/optimizar la ficha con el **mismo** nombre, dirección y teléfono que la web, categoría principal "Fabricante de carrocerías", fotos reales y horario.
 3. **Google Analytics 4** (opcional): cargá el ID `G-XXXXXXXXXX` en `NEXT_PUBLIC_GA_ID`. Mide visitas y, además, cada clic a WhatsApp, teléfono y email como evento.
 4. Unificar nombre, dirección y teléfono en Facebook, Instagram, Páginas Amarillas y Foursquare (hoy hay datos distintos).

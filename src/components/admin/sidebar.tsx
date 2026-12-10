@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { usePathname } from "next/navigation";
 import { Briefcase, Hammer, Inbox, LayoutDashboard, LogOut, Package, Settings, Truck, ExternalLink } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
   { href: "/admin", label: "Inicio", icon: LayoutDashboard, exact: true },
@@ -22,19 +24,18 @@ export function Sidebar() {
     <aside className="border-b border-line bg-ink-2 lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:border-b-0 lg:border-r">
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between px-5 py-4 lg:py-6">
-          <Link href="/admin" className="flex items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-graas.png" alt="" className="size-9 rounded-full" />
-            <span className="leading-none">
-              <span className="block font-display text-lg tracking-wider">GRAAS</span>
-              <span className="block text-[0.6rem] font-bold tracking-[0.25em] text-brand">PANEL</span>
-            </span>
+          <Link href="/admin" className="flex items-center gap-3 text-white" aria-label="Panel Graas">
+            <BrandLogo className="h-9 w-auto" />
+            <span className="rounded-md bg-brand/15 px-1.5 py-0.5 text-[0.6rem] font-bold tracking-[0.2em] text-brand">PANEL</span>
           </Link>
-          <form action={logout} className="lg:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <form action={logout}>
             <button className="grid size-10 place-items-center rounded-xl border border-line text-muted" aria-label="Cerrar sesión">
               <LogOut className="size-4" />
             </button>
           </form>
+          </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3 lg:pb-0 [scrollbar-width:none]">
           {NAV.map(({ href, label, icon: Icon, exact }) => {
@@ -45,7 +46,7 @@ export function Sidebar() {
                 href={href}
                 className={cn(
                   "flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition",
-                  active ? "bg-brand text-ink" : "text-muted hover:bg-panel hover:text-white",
+                  active ? "bg-brand text-on-brand" : "text-muted hover:bg-panel-2 hover:text-white",
                 )}
               >
                 <Icon className="size-4" />
@@ -55,11 +56,14 @@ export function Sidebar() {
           })}
         </nav>
         <div className="mt-auto hidden space-y-1 p-3 lg:block">
-          <Link href="/" target="_blank" className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted hover:bg-panel hover:text-white">
+          <div className="px-1 pb-2">
+            <ThemeToggle className="w-full justify-between [&>button]:flex-1 [&>button]:justify-center" />
+          </div>
+          <Link href="/" target="_blank" className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted hover:bg-panel-2 hover:text-white">
             <ExternalLink className="size-4" /> Ver sitio
           </Link>
           <form action={logout}>
-            <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted hover:bg-panel hover:text-white">
+            <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-muted hover:bg-panel-2 hover:text-white">
               <LogOut className="size-4" /> Cerrar sesión
             </button>
           </form>

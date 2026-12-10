@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
-import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import type { MediaAsset } from "@/lib/types";
+import { SiteLogo } from "./logo";
 
 const KEY = "graas-intro";
 export const INTRO_DONE_EVENT = "graas:intro-done";
@@ -32,7 +33,7 @@ function finish() {
 }
 
 /** Apertura breve (≈1,4 s, una vez por sesión): aparece el logo y la pantalla se levanta. */
-export function Intro() {
+export function Intro({ logo }: { logo?: MediaAsset | null }) {
   const seen = useIntroSeen();
   const [leaving, setLeaving] = useState(false);
 
@@ -64,16 +65,12 @@ export function Intro() {
       aria-hidden
     >
       <motion.div
-        className="flex items-center gap-4"
+        className="px-8"
         initial={{ opacity: 0, y: 10 }}
         animate={leaving ? { opacity: 0, y: -10 } : { opacity: 1, y: 0 }}
         transition={{ duration: leaving ? 0.35 : 0.8, ease: [0.22, 1, 0.36, 1] }}
       >
-        <Image src="/brand/logo-graas.png" alt="" width={56} height={56} className="rounded-full" priority />
-        <span className="leading-tight">
-          <span className="wide block text-3xl font-bold uppercase text-white">Graas</span>
-          <span className="label block">Carrocerías</span>
-        </span>
+        <SiteLogo logo={logo} className="h-20 max-w-full sm:h-28" />
       </motion.div>
     </motion.div>
   );

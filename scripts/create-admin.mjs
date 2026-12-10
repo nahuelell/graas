@@ -13,7 +13,7 @@ import { createClient } from "@supabase/supabase-js";
 const [username, password, name = ""] = process.argv.slice(2);
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const domain = process.env.ADMIN_USER_DOMAIN || "hugograas.com.ar";
+const domain = process.env.ADMIN_USER_DOMAIN || "graas.com.ar";
 
 if (!username || !password) {
   console.error('Uso: npm run create-admin -- <usuario> <contraseña> "<Nombre>"');

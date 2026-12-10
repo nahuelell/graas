@@ -11,7 +11,7 @@ values (
   'Hugo Graas e Hijos S.R.L.',
   '343 495-0909',
   '5493434157700',
-  'contacto@hugograas.com.ar',
+  'contacto@graas.com.ar',
   'Santiago Eichhorn 235, Parque Industrial',
   'Crespo, Entre Ríos (3116)',
   'Lunes a viernes de 7 a 17 h',

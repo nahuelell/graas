@@ -5,11 +5,11 @@ import { createSessionClient } from "./supabase/server";
 
 export type AdminUser = { id: string; email: string; name: string };
 
-/** Convierte "graas" en "graas@hugograas.com.ar". Si ya es un email, lo deja igual. */
+/** Convierte "graas" en "graas@graas.com.ar". Si ya es un email, lo deja igual. */
 export function usernameToEmail(username: string) {
   const u = username.trim().toLowerCase();
   if (u.includes("@")) return u;
-  const domain = process.env.ADMIN_USER_DOMAIN || "hugograas.com.ar";
+  const domain = process.env.ADMIN_USER_DOMAIN || "graas.com.ar";
   return `${u}@${domain}`;
 }
 
