@@ -151,6 +151,27 @@
   animation: admin-progress 0.9s ease-in-out infinite;
 }
 
+/* Barra de navegación del sitio y pantalla "Cargando" */
+@keyframes nav-progress-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.82);
+  }
+}
+@keyframes site-loading {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.site-loading {
+  animation: site-loading 1s ease-in-out infinite;
+}
+
 /* Cabezal de la CNC: titila como el arco de corte */
 @keyframes graas-torch {
   0%, 100% { opacity: 1; }

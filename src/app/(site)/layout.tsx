@@ -1,5 +1,6 @@
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
+import { NavProgress } from "@/components/site/nav-progress";
 import { WhatsAppIcon } from "@/components/site/icons";
 import { JsonLd, businessJsonLd } from "@/components/site/json-ld";
 import { getSettings } from "@/lib/data";
@@ -12,6 +13,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <JsonLd data={businessJsonLd(settings)} />
+      <NavProgress />
       <Header whatsapp={wa} logo={settings.logo} />
       <main>{children}</main>
       <Footer settings={settings} />

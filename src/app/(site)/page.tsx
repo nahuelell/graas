@@ -3,7 +3,7 @@ import { ProductCard, SectionHeading, TrabajoCard, UsadoCard } from "@/component
 import { ContactForm } from "@/components/site/contact-form";
 import { Hero } from "@/components/site/hero";
 import { AutoFade } from "@/components/site/auto-fade";
-import { Intro, IntroGate } from "@/components/site/intro";
+import { Intro } from "@/components/site/intro";
 import { RouteTruck } from "@/components/site/route-truck";
 import { MediaImage } from "@/components/site/media-image";
 import { Reveal, RevealImage, RevealLines } from "@/components/site/reveal";
@@ -26,7 +26,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <IntroGate />
       <Intro logo={settings.logo} />
       <Hero
         title={settings.hero_title || "Carrocerías\nhechas para\ntrabajar"}

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import type { MediaAsset } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
+import { replayIntro } from "./intro";
 
 const NAV = [
   { href: "/carrocerias", label: "Carrocerías" },
@@ -45,7 +46,7 @@ export function Header({ whatsapp, logo }: { whatsapp: string; logo?: MediaAsset
         )}
       >
         <div className="container-x flex items-center justify-between gap-6">
-          <Logo logo={logo} compact={!overHero} />
+          <Logo logo={logo} compact={!overHero} onClick={() => { setOpen(false); replayIntro(); }} />
           <nav className="hidden items-center gap-8 lg:flex" aria-label="Principal">
             {NAV.map((item) => {
               const active = !item.href.includes("#") && pathname.startsWith(item.href);
