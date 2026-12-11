@@ -138,6 +138,8 @@ export function Hero({
 
         </div>
       </div>
+      {/* Lugar para la mitad de arriba del GRAAS partido (ver GraasCut) */}
+      <div aria-hidden className="h-[calc(var(--graas-h)/2)]" />
     </section>
   );
 }
