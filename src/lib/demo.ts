@@ -32,7 +32,7 @@ export const demoSettings: Settings = {
   hero_title: "Carrocerías\nhechas para\ntrabajar.",
   hero_kicker: "Carrocerías térmicas y metálicas en Crespo, Entre Ríos, desde 1985",
   hero_subtitle:
-    "Furgones térmicos y carrocerías metálicas a medida de tu camión. Diseño, fabricación, homologación y service en un solo lugar.",
+    "Furgones térmicos y carrocerías metálicas a medida de tu camión. Diseño, fabricación y service en un solo lugar.",
   // Fotos de portada (máx. 10). La primera es la que aparece siempre al entrar: idealmente un furgón térmico.
   hero_images: [img("truck", "Camión con carrocería Graas"), img("taller", "Soldadura en el taller de Graas")],
   about:
@@ -56,7 +56,7 @@ export const demoProducts: Product[] = [
   {
     ...base, id: "p2", slug: "baranda-volcable", title: "Baranda volcable", category: "baranda-volcable", featured: true, sort: 2,
     summary: "Metálicas, arenadas y pintadas con esmalte poliuretánico.",
-    description: "Carrocería metálica de baranda volcable. Medidas a elección del cliente. Accesorios incluidos: cajón de herramientas, tanque de agua, guardabarros con guardafangos y luces reglamentarias. Producto homologado y certificado.",
+    description: "Carrocería metálica de baranda volcable. Medidas a elección del cliente. Accesorios incluidos: cajón de herramientas, tanque de agua, guardabarros con guardafangos y luces reglamentarias. Se entrega con certificado para homologar.",
     specs: [{ label: "Medidas", value: "A elección del cliente" }, { label: "Terminación", value: "Arenado + esmalte poliuretánico" }, { label: "Incluye", value: "Cajón de herramientas, tanque de agua, guardabarros, luces" }],
     images: [img("truck", "Carrocería baranda volcable"), img("baranda-volcable", "Baranda volcable entregada")],
   },

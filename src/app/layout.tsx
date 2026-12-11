@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s | Carrocerías Graas",
   },
   description:
-    "Fábrica de carrocerías desde 1985 en el Parque Industrial de Crespo, Entre Ríos. Fábrica de carrocerías térmicas y metálicas en Crespo, Entre Ríos, desde 1985. A medida de tu chasis, homologadas, con usados y service propio.",
+    "Fábrica de carrocerías desde 1985 en el Parque Industrial de Crespo, Entre Ríos. Fábrica de carrocerías térmicas y metálicas en Crespo, Entre Ríos, desde 1985. A medida de tu chasis, con certificado para homologar, usados y service propio.",
   keywords: [
     "carrocería térmica",
     "carrocerías térmicas",

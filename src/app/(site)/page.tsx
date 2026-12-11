@@ -50,7 +50,7 @@ export default async function HomePage() {
               {[
                 ["Fábrica", "Parque Industrial de Crespo, Ruta 12"],
                 ["Trayectoria", "Empresa familiar desde 1985"],
-                ["Entrega", "Homologadas y certificadas"],
+                ["Entrega", "Con certificado para homologar"],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 border-b border-rule py-4">
                   <dt className="text-steel">{k}</dt>

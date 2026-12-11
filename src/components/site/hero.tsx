@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MediaAsset } from "@/lib/types";
 import { useIntroSeen } from "./intro";
 import { MediaImage } from "./media-image";
-import { GraasWordmark } from "../brand-logo";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const INTERVAL = 6500;
@@ -93,7 +92,7 @@ export function Hero({
         </motion.div>
       </div>
 
-      <div className="container-x pb-10 pt-8 md:pb-8 md:pt-40">
+      <div className="container-x pb-12 pt-8 md:pb-10 md:pt-40">
         {kicker && (
           <motion.p
             className="label mb-5 text-[0.8rem]"
@@ -139,31 +138,6 @@ export function Hero({
 
         </div>
       </div>
-      <GraasMarquee show={show} />
     </section>
-  );
-}
-
-/** "GRAAS" en amarillo, translúcido, pasando lento al pie de la portada (asoma cortado por el borde). */
-function GraasMarquee({ show }: { show: boolean }) {
-  const row = Array.from({ length: 5 });
-  return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none relative h-[0.62em] select-none overflow-hidden text-[20vw] md:text-[13vh]"
-      initial={{ opacity: 0, y: "30%" }}
-      animate={show ? { opacity: 1, y: "0%" } : undefined}
-      transition={{ duration: 1.6, delay: 1, ease: EASE }}
-    >
-      <div className="graas-marquee flex w-max text-brand opacity-[0.22]">
-        {[0, 1].map((copy) => (
-          <div key={copy} className="flex shrink-0">
-            {row.map((_, i) => (
-              <GraasWordmark key={i} className="mr-[0.45em] h-[1em] w-auto shrink-0" />
-            ))}
-          </div>
-        ))}
-      </div>
-    </motion.div>
   );
 }

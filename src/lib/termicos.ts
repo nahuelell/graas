@@ -9,7 +9,7 @@ export const TERMICOS_FEATURES = [
   { icon: "fan", title: "Listos para equipo de frío", text: "Estructura preparada para instalar el equipo de refrigeración." },
   { icon: "door", title: "Puertas a medida", text: "Traseras y laterales, con burletes y herrajes reforzados." },
   { icon: "ruler", title: "A medida de tu chasis", text: "Relevamos tu camión y diseñamos la carrocería según su uso y su carga." },
-  { icon: "shield", title: "Homologadas", text: "Se entregan homologadas y certificadas, listas para circular." },
+  { icon: "shield", title: "Certificado para homologar", text: "Se entregan con el certificado de fabricación para que hagas la homologación." },
 ] as const;
 
 export const TERMICOS_USOS = [
@@ -65,8 +65,8 @@ export const TERMICOS_FAQ = [
     a: "Depende de las medidas, el espesor de la aislación, las puertas y los accesorios. Mandanos marca y modelo del chasis y qué vas a transportar, y te pasamos un presupuesto a medida.",
   },
   {
-    q: "¿Están homologadas?",
-    a: "Sí. Nuestras carrocerías se entregan homologadas y certificadas.",
+    q: "¿Se entregan homologadas?",
+    a: "Cada carrocería se entrega con el certificado de fabricación para homologarla. Te explicamos los pasos y la documentación que necesitás.",
   },
   {
     q: "¿Reparan o reacondicionan carrocerías térmicas?",

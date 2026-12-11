@@ -8,7 +8,7 @@ import { breadcrumbJsonLd, itemListJsonLd, ogImage } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Carrocerías para camión: furgones térmicos, baranda volcable y sider",
   description:
-    "Catálogo de carrocerías fabricadas a medida en Crespo, Entre Ríos: furgones térmicos, baranda volcable, sider, cerealeras y más. Homologadas y certificadas.",
+    "Catálogo de carrocerías fabricadas a medida en Crespo, Entre Ríos: furgones térmicos, baranda volcable, sider, cerealeras y más. Se entregan con certificado para homologar.",
   alternates: { canonical: "/carrocerias" },
   openGraph: { title: "Carrocerías a medida | Carrocerías Graas", url: "/carrocerias", images: [ogImage("Carrocerías a medida", "Furgones térmicos, baranda volcable, sider y más")] },
 };
@@ -21,7 +21,7 @@ export default async function CarroceriasPage() {
       <JsonLd data={itemListJsonLd("Carrocerías Graas", products.map((p) => ({ name: p.title, path: `/carrocerias/${p.slug}` })))} />
       <PageBanner
         title={["Carrocerías", "a medida"]}
-        text="Diseñamos y fabricamos cada carrocería según el chasis y el trabajo de tu camión. Todas homologadas y certificadas."
+        text="Diseñamos y fabricamos cada carrocería según el chasis y el trabajo de tu camión. Todas se entregan con certificado para homologar."
       />
       <section className="container-x pb-28">
         <FilterGrid kind="products" items={products} />
