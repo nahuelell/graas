@@ -51,14 +51,6 @@ function finish() {
   window.dispatchEvent(new Event(INTRO_DONE_EVENT));
 }
 
-/** Vuelve a mostrar la intro (versión corta). Se usa al tocar el logo. */
-export function replayIntro() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  window.__graasIntroRun = (window.__graasIntroRun ?? 0) + 1;
-  document.documentElement.dataset.intro = "";
-  window.dispatchEvent(new Event(INTRO_DONE_EVENT));
-}
-
 /**
  * Apertura del sitio con el GRAAS gigante: se dibuja el contorno, se rellena y la pantalla se levanta.
  * Siempre que se entra al inicio. La primera vez del día va completa (~2,8 s); después, corta (~1,5 s).
@@ -71,7 +63,7 @@ export function Intro({ logo }: { logo?: MediaAsset | null }) {
 }
 
 function IntroPlayer({ logo, replay }: { logo?: MediaAsset | null; replay: boolean }) {
-  // Primera vez del día: completa. Después (o al tocar el logo): corta.
+  // Primera vez del día: completa. Después: corta.
   const [quick] = useState(() => {
     if (replay) return true;
     try {
