@@ -42,7 +42,7 @@ export function RouteTruck() {
       <div className="container-x">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <p className="label">Fabricamos en Crespo, entregamos en toda la región</p>
-          <p className="text-sm text-steel">Retirás listo para trabajar, o te lo llevamos.</p>
+          <p className="text-sm text-steel">Retirás listo para trabajar.</p>
         </div>
 
         <div ref={ref} className="relative mt-10 pt-[clamp(3.6rem,9vw,5.4rem)]">
