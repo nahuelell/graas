@@ -5,13 +5,42 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { sendContact, type ContactState } from "@/app/(site)/actions";
-import { CATEGORIES } from "@/lib/catalog";
+import { DEFAULT_CONTACT_OPTIONS } from "@/lib/catalog";
+import { FormGuard } from "./form-guard";
 
 const field =
   "w-full border-0 border-b border-rule bg-transparent px-0 py-3 text-base text-char placeholder:text-steel/60 outline-none transition-colors focus:border-brand focus:ring-0 [&>option]:bg-paper [&>option]:text-char";
 
-export function ContactForm({ defaultInterest = "", source = "home" }: { defaultInterest?: string; source?: string }) {
+const norm = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+/** Busca la opción que corresponde a lo que viene de la página (ej. "Carrocería Térmicas" → "Carrocería térmica"). */
+function matchOption(options: string[], wanted: string) {
+  if (!wanted) return "";
+  const w = norm(wanted);
+  const exact = options.find((o) => norm(o) === w);
+  if (exact) return exact;
+  const stem = w.replace(/(es|s)$/, "").slice(0, -1);
+  return options.find((o) => stem.length > 3 && norm(o).includes(stem)) ?? "";
+}
+
+export function ContactForm({
+  defaultInterest = "",
+  source = "home",
+  options = DEFAULT_CONTACT_OPTIONS,
+}: {
+  defaultInterest?: string;
+  source?: string;
+  options?: string[];
+}) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContact, null);
+  const list = options.length ? options : DEFAULT_CONTACT_OPTIONS;
+  const matched = matchOption(list, defaultInterest);
+  const extra = defaultInterest && !matched ? defaultInterest : "";
 
   return (
     <div className="relative">
@@ -31,7 +60,7 @@ export function ContactForm({ defaultInterest = "", source = "home" }: { default
 
       <form action={action} className="space-y-6">
         <input type="hidden" name="source" value={source} />
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+        <FormGuard />
 
         <div className="grid gap-6 sm:grid-cols-2">
           <label className="block">
@@ -49,16 +78,14 @@ export function ContactForm({ defaultInterest = "", source = "home" }: { default
         </label>
         <label className="block">
           <span className="text-sm text-steel">Qué necesitás</span>
-          <select name="interest" defaultValue={defaultInterest} className={field}>
+          <select name="interest" defaultValue={matched || extra} className={field}>
             <option value="">Elegí una opción</option>
-            {CATEGORIES.filter((c) => c.slug !== "otras").map((c) => (
-              <option key={c.slug} value={`Carrocería ${c.name}`}>Carrocería {c.name.toLowerCase()}</option>
+            {extra && <option value={extra}>{extra}</option>}
+            {list.map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
             ))}
-            <option value="Usado">Una unidad usada</option>
-            <option value="Reparación / service">Reparación o service</option>
-            <option value="Arenado y pintura">Arenado y pintura</option>
-            {defaultInterest && !defaultInterest.startsWith("Carrocería ") && <option value={defaultInterest}>{defaultInterest}</option>}
-            <option value="Otro">Otro</option>
           </select>
         </label>
         <label className="block">

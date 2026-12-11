@@ -6,6 +6,7 @@ import { useActionState, useRef, useState, useTransition } from "react";
 import { FileText, LoaderCircle, Paperclip, X } from "lucide-react";
 import { sendApplication, type ApplyState } from "@/app/(site)/actions";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import { FormGuard } from "./form-guard";
 
 const field =
   "w-full border-0 border-b border-rule bg-transparent px-0 py-3 text-base text-char placeholder:text-steel/60 outline-none transition-colors focus:border-brand focus:ring-0 [&>option]:bg-paper [&>option]:text-char";
@@ -75,7 +76,7 @@ export function ApplyForm({ enabled }: { enabled: boolean }) {
       </AnimatePresence>
 
       <form onSubmit={onSubmit} className="space-y-6" noValidate>
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+        <FormGuard />
 
         <div className="grid gap-6 sm:grid-cols-2">
           <label className="block">

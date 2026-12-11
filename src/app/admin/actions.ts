@@ -221,6 +221,7 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
       photo: m.photo?.url && m.photo?.public_id ? cleanMedia([m.photo])[0] : null,
     }));
   const logo = cleanMedia(json<MediaAsset[]>(f, "logo", []))[0] ?? null;
+  const contactOptions = [...new Set(json<string[]>(f, "contact_options", []).map((o) => String(o).trim().slice(0, 80)).filter(Boolean))].slice(0, 40);
   const payload = {
     id: 1,
     company_name: str(f, "company_name") || "Carrocerías Graas",
@@ -244,16 +245,19 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     about_images: aboutImages,
     team,
     logo,
+    contact_options: contactOptions.length ? contactOptions : null,
   };
   let { error } = await supabase.from("settings").upsert(payload);
-  let logoMissing = false;
-  if (error && /logo/.test(error.message)) {
-    // Falta correr supabase/004-logo.sql: guardamos el resto igual.
-    const { logo: _omit, ...rest } = payload;
-    void _omit;
-    logoMissing = true;
-    ({ error } = await supabase.from("settings").upsert(rest));
+  // Columnas nuevas que pueden faltar si no se corrieron los SQL 004 / 005: guardamos el resto igual.
+  const missing: string[] = [];
+  for (const col of ["logo", "contact_options"] as const) {
+    if (error && new RegExp(col).test(error.message)) {
+      missing.push(col);
+      delete (payload as Record<string, unknown>)[col];
+      ({ error } = await supabase.from("settings").upsert(payload));
+    }
   }
+  const logoMissing = missing.includes("logo");
   if (error) return { ok: false, message: error.message };
   const teamPhotos = (list: TeamMember[] | null | undefined) => (list ?? []).map((m) => m.photo).filter(Boolean) as MediaAsset[];
   await destroyAssets(
@@ -268,7 +272,10 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     ),
   );
   updateTag(TAGS.settings);
-  if (logoMissing && logo) return { ok: false, message: "Se guardó todo menos el logo: falta correr supabase/004-logo.sql en Supabase." };
+  if (missing.length) {
+    const files = [missing.includes("logo") && "004-logo.sql", missing.includes("contact_options") && "005-opciones-consulta.sql"].filter(Boolean).join(" y ");
+    return { ok: false, message: `Se guardó todo menos ${missing.length > 1 ? "el logo y las opciones del formulario" : missing[0] === "logo" ? "el logo" : "las opciones del formulario"}: falta correr ${files} en Supabase.` };
+  }
   return { ok: true, message: "Ajustes guardados. Ya se ven en la web." };
 }
 

@@ -340,6 +340,13 @@ alter table public.settings add column if not exists team jsonb not null default
 alter table public.settings add column if not exists logo jsonb; -- { public_id, url, width, height }
 
 -- ============================================================================
+--  Opciones editables de "Qué necesitás" en el formulario de consulta
+--  (Ajustes → Formulario de consulta). Corré este archivo en Supabase → SQL Editor.
+--  Se puede repetir sin problema. Si queda vacío, la web usa las opciones de fábrica.
+-- ============================================================================
+alter table public.settings add column if not exists contact_options jsonb; -- ["Carrocería térmica", ...]
+
+-- ============================================================================
 --  ÚLTIMO PASO: dar permisos de administrador
 --  1) Supabase → Authentication → Users → Add user → Create new user
 --       Email:    graascarrocerias@graas.com.ar

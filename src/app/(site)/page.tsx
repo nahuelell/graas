@@ -227,7 +227,7 @@ export default async function HomePage() {
             </Reveal>
           </div>
           <Reveal delay={0.1} className="lg:pt-4">
-            <ContactForm />
+            <ContactForm options={settings.contact_options} />
           </Reveal>
         </div>
       </section>

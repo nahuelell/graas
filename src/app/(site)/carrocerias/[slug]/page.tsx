@@ -54,6 +54,7 @@ async function ProductDetail({ params }: Params) {
         }}
       />
       <DetailView
+        contactOptions={settings.contact_options}
         back={{ href: "/carrocerias", label: "Todas las carrocerías" }}
         category={p.category}
         title={p.title}

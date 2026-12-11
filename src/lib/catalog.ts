@@ -31,3 +31,18 @@ export const USADO_STATUS = {
   reservado: { label: "Reservado", tone: "warn" },
   vendido: { label: "Vendido", tone: "off" },
 } as const;
+
+/** Opciones por defecto de "Qué necesitás" en el formulario de consulta (editables en Ajustes). */
+export const DEFAULT_CONTACT_OPTIONS = [
+  "Carrocería térmica",
+  "Carrocería baranda volcable",
+  "Carrocería sider",
+  "Carrocería cerealera",
+  "Carrocería todo puerta",
+  "Carrocería playa",
+  "Carrocería paquetera",
+  "Una unidad usada",
+  "Reparación o service",
+  "Arenado y pintura",
+  "Otro",
+];

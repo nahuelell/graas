@@ -21,6 +21,7 @@ export function DetailView({
   whatsapp,
   interest,
   source,
+  contactOptions,
 }: {
   back: { href: string; label: string };
   category: string;
@@ -34,6 +35,7 @@ export function DetailView({
   whatsapp: string;
   interest: string;
   source: string;
+  contactOptions?: string[];
 }) {
   const cat = getCategory(category);
   return (
@@ -82,7 +84,7 @@ export function DetailView({
           <h2 className="h-display text-3xl sm:text-4xl">Pedí un presupuesto</h2>
           <p className="mt-4 max-w-sm text-steel">Contanos el chasis y el uso, y te respondemos con una propuesta a medida.</p>
         </div>
-        <ContactForm defaultInterest={interest} source={source} />
+        <ContactForm defaultInterest={interest} source={source} options={contactOptions} />
       </section>
     </article>
   );

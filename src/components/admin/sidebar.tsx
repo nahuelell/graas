@@ -7,6 +7,7 @@ import { Briefcase, Hammer, Inbox, LayoutDashboard, LogOut, Package, Settings, T
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
+import { NavPending } from "./nav-pending";
 
 const NAV = [
   { href: "/admin", label: "Inicio", icon: LayoutDashboard, exact: true },
@@ -49,7 +50,7 @@ export function Sidebar() {
                   active ? "bg-brand text-on-brand" : "text-muted hover:bg-panel-2 hover:text-white",
                 )}
               >
-                <Icon className="size-4" />
+                <NavPending icon={<Icon className="size-4" />} />
                 {label}
               </Link>
             );

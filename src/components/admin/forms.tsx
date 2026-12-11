@@ -8,6 +8,7 @@ import { CATEGORIES } from "@/lib/catalog";
 import type { Product, Settings, Trabajo, Usado } from "@/lib/types";
 import { BrandLogo } from "@/components/brand-logo";
 import { ImageUploader } from "./image-uploader";
+import { OptionsEditor } from "./options-editor";
 import { SpecsEditor } from "./specs-editor";
 import { TeamEditor } from "./team-editor";
 import { Field, FormMessage, inputCls, Section, SubmitButton, Toggle } from "./ui";
@@ -270,6 +271,12 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
           </Section>
         </div>
       </div>
+      <Section
+        title="Formulario de consulta"
+        description="Opciones de “Qué necesitás” que eligen los clientes al escribirte. Podés cambiarles el texto, borrarlas, agregar nuevas y ordenarlas."
+      >
+        <OptionsEditor name="contact_options" initial={s?.contact_options ?? []} />
+      </Section>
       <div className="grid gap-6 xl:grid-cols-2">
         <Section title="“Una empresa familiar”" description="Fotos de la sección Nosotros. Si cargás varias, pasan solas (hasta 10).">
           <ImageUploader

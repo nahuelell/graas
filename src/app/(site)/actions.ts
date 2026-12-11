@@ -6,6 +6,7 @@ import { emailTemplate, sendEmail } from "@/lib/email";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createServiceClient } from "@/lib/supabase/service";
 import { whatsappLink } from "@/lib/utils";
+import { checkSubmission, issueToken } from "@/lib/antibot";
 
 /** Link de WhatsApp para responder a un teléfono argentino escrito de cualquier forma. */
 const waReply = (phone: string, text: string) => {
@@ -16,10 +17,24 @@ const waReply = (phone: string, text: string) => {
 
 export type ContactState = { ok: boolean; message: string } | null;
 
-export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
-  // Campo trampa anti-spam: los humanos no lo ven, los bots lo completan.
-  if (String(formData.get("website") ?? "").length > 0) return { ok: true, message: "¡Gracias! Te respondemos a la brevedad." };
+/** Ficha firmada que pide el navegador al abrir un formulario (ver lib/antibot.ts). */
+export async function getFormToken() {
+  return issueToken();
+}
 
+/** Máximo de envíos por el mismo teléfono o email en la última hora. */
+async function tooMany(table: "leads" | "applications", phone: string, email: string, max: number) {
+  const db = createServiceClient();
+  if (!db || (!phone && !email)) return false;
+  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const or = [phone && `phone.eq.${phone.replace(/[,()]/g, "")}`, email && `email.eq.${email.replace(/[,()]/g, "")}`].filter(Boolean).join(",");
+  const { count } = await db.from(table).select("id", { count: "exact", head: true }).gte("created_at", since).or(or);
+  return (count ?? 0) >= max;
+}
+
+const THANKS = "¡Gracias! Recibimos tu consulta y te respondemos a la brevedad.";
+
+export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
@@ -31,8 +46,15 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   if (!phone && !email) return { ok: false, message: "Dejanos un teléfono o un email para responderte." };
   if (message.length > 3000) return { ok: false, message: "El mensaje es demasiado largo." };
 
+  // Antibots: si parece un bot, respondemos "enviado" pero no guardamos ni avisamos.
+  const verdict = await checkSubmission(formData, { name, email, phone, message });
+  if (!verdict.ok) return verdict.silent ? { ok: true, message: THANKS } : { ok: false, message: verdict.message };
+
   if (!isSupabaseConfigured) {
     return { ok: true, message: "¡Gracias! (Modo demo: la consulta no se guardó porque falta configurar la base de datos.)" };
+  }
+  if (await tooMany("leads", phone, email, 3)) {
+    return { ok: true, message: "Ya recibimos tus consultas. Te respondemos a la brevedad; si es urgente, escribinos por WhatsApp." };
   }
 
   const { error } = await createPublicClient()
@@ -59,7 +81,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
       }),
     });
   }
-  return { ok: true, message: "¡Gracias! Recibimos tu consulta y te respondemos a la brevedad." };
+  return { ok: true, message: THANKS };
 }
 
 // ── Trabajá con nosotros ─────────────────────────────────────────────────────
@@ -73,7 +95,6 @@ const CV_MAX = 8 * 1024 * 1024;
  * (así no pasa por el servidor, que en Vercel limita los envíos a 4,5 MB); acá llega solo su ruta.
  */
 export async function sendApplication(_prev: ApplyState, f: FormData): Promise<ApplyState> {
-  if (String(f.get("website") ?? "").length > 0) return { ok: true, message: "¡Gracias por postularte!" };
 
   const name = String(f.get("name") ?? "").trim();
   const phone = String(f.get("phone") ?? "").trim();
@@ -88,12 +109,15 @@ export async function sendApplication(_prev: ApplyState, f: FormData): Promise<A
 
   if (name.length < 2) return { ok: false, message: "Ingresá tu nombre y apellido." };
   if (!phone && !email) return { ok: false, message: "Dejanos un teléfono o un email para contactarte." };
+  const verdict = await checkSubmission(f, { name, email, phone, message });
+  if (!verdict.ok) return verdict.silent ? { ok: true, message: "¡Gracias por postularte!" } : { ok: false, message: verdict.message };
   if (!isSupabaseConfigured) {
     return { ok: true, message: "¡Gracias! (Modo demo: la postulación no se guardó porque falta configurar la base de datos.)" };
   }
   if (!cvPath) return { ok: false, message: "Adjuntá tu CV en PDF o foto." };
   if (!/^\d{4}-\d{2}\/[a-z0-9-]+\.(pdf|jpg|jpeg|png|webp)$/i.test(cvPath)) return { ok: false, message: "El archivo del CV no es válido." };
   if (!CV_TYPES.includes(cvType) || cvSize > CV_MAX) return { ok: false, message: "El CV tiene que ser PDF o imagen de hasta 8 MB." };
+  if (await tooMany("applications", phone, email, 2)) return { ok: true, message: "Ya recibimos tu postulación. ¡Gracias!" };
 
   const { error } = await createPublicClient().from("applications").insert({
     name,

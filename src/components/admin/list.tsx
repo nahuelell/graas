@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NavPending } from "./nav-pending";
 import { CircleCheck, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { getCategory } from "@/lib/catalog";
@@ -9,7 +10,7 @@ import { TruckIcon } from "@/components/site/icons";
 export function NewButton({ href, label }: { href: string; label: string }) {
   return (
     <Link href={href} className="btn-brand">
-      <Plus className="size-4" /> {label}
+      <NavPending icon={<Plus className="size-4" />} /> {label}
     </Link>
   );
 }

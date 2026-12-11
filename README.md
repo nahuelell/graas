@@ -200,3 +200,14 @@ scripts/
 | `npm run build` / `npm start` | Compilar y correr en producción |
 | `npm run lint` | Revisar el código |
 | `npm run create-admin -- <usuario> <clave> "<Nombre>"` | Crear o actualizar un administrador |
+
+
+## Antibots en los formularios
+
+Consultas y postulaciones tienen varias capas contra bots, sin configurar nada: campo trampa, ficha firmada que se pide al abrir la página, tiempo mínimo de 4 segundos, interacción real, filtro de spam (links, alfabetos raros, palabras típicas) y máximo de envíos por teléfono/email por hora. A los bots se les responde "enviado" pero no se guarda ni se avisa por mail.
+
+Opcional, para cortar del todo: **Cloudflare Turnstile** (gratis, sin tocar DNS). En dash.cloudflare.com → Turnstile → *Add widget*, dominio `graas.com.ar`, modo *Managed*. Cargá en Vercel `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY` y hacé Redeploy.
+
+## Opciones del formulario de consulta
+
+Se editan en **Ajustes → Formulario de consulta**. Requiere correr `supabase/005-opciones-consulta.sql` una vez.

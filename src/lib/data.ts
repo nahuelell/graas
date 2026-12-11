@@ -1,4 +1,5 @@
 import "server-only";
+import { DEFAULT_CONTACT_OPTIONS } from "./catalog";
 import { cacheLife, cacheTag } from "next/cache";
 import { isSupabaseConfigured } from "./config";
 import { createPublicClient } from "./supabase/public";
@@ -27,6 +28,7 @@ export async function getSettings(): Promise<Settings> {
   if (!Array.isArray(merged.about_images) || merged.about_images.length === 0) merged.about_images = demoSettings.about_images;
   if (!Array.isArray(merged.team)) merged.team = [];
   if (!merged.logo?.url) merged.logo = null;
+  if (!Array.isArray(merged.contact_options) || merged.contact_options.filter(Boolean).length === 0) merged.contact_options = DEFAULT_CONTACT_OPTIONS;
   return merged;
 }
 

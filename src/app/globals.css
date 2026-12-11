@@ -138,6 +138,19 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
 }
 
+/* Barra de carga del panel */
+@keyframes admin-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.admin-progress {
+  animation: admin-progress 0.9s ease-in-out infinite;
+}
+
 /* Cabezal de la CNC: titila como el arco de corte */
 @keyframes graas-torch {
   0%, 100% { opacity: 1; }

@@ -1,3 +1,4 @@
+import { DEFAULT_CONTACT_OPTIONS } from "./catalog";
 /**
  * Datos de ejemplo. Se usan solo mientras Supabase no esté configurado,
  * para poder ver y presentar el sitio completo desde el primer `npm run dev`.
@@ -42,6 +43,7 @@ export const demoSettings: Settings = {
   about_images: [img("taller", "Soldadura en el taller de Graas")],
   team: [],
   logo: null,
+  contact_options: DEFAULT_CONTACT_OPTIONS,
   updated_at: now,
 };
 

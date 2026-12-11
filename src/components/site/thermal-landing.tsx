@@ -165,7 +165,7 @@ export function ThermalLanding({
               <p className="mt-5 max-w-sm text-steel">Contanos la marca y modelo del chasis y qué vas a transportar.</p>
             </Reveal>
           </div>
-          <ContactForm defaultInterest="Carrocería Térmicas" source={zona ? `termicas:${zona.slug}` : "termicas"} />
+          <ContactForm options={settings.contact_options} defaultInterest="Carrocería térmica" source={zona ? `termicas:${zona.slug}` : "termicas"} />
         </div>
       </section>
 

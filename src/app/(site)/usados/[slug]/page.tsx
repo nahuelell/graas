@@ -68,6 +68,7 @@ async function UsadoDetail({ params }: Params) {
         />
       ) : null}
       <DetailView
+        contactOptions={settings.contact_options}
         back={{ href: "/usados", label: "Todos los usados" }}
         category={u.category}
         title={u.title}

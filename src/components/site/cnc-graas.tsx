@@ -7,8 +7,8 @@ import { GRAAS_PATH } from "../brand-paths";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const VB = { x: 117, y: 85, w: 712, h: 156 };
-const DURATION = 10_000; // ms que tarda el "corte"
-const HOT = 46; // largo (en unidades) del tramo recién cortado, al rojo
+const DURATION = 5_000; // ms que tarda el "corte"
+const HOT = 60; // largo (en unidades) del tramo recién cortado, al rojo
 // Contornos de cada letra, ordenados de izquierda a derecha (así corta G, R, A, A, S).
 const minX = (d: string) => Math.min(...(d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).filter((_, i) => i % 2 === 0));
 const SUBPATHS = GRAAS_PATH.split(/(?=M)/)
@@ -17,7 +17,7 @@ const SUBPATHS = GRAAS_PATH.split(/(?=M)/)
 
 /**
  * GRAAS cortado por CNC, en la portada junto al botón de presupuesto.
- * Un cabezal recorre el contorno de las letras (~10 s) con los rieles de la máquina y la lectura X/Y;
+ * Un cabezal recorre el contorno de las letras (~5 s) con los rieles de la máquina y la lectura X/Y;
  * la línea queda al rojo y se enfría a amarillo. Al terminar, las letras se rellenan apenas.
  * Toma el ancho de su contenedor.
  */

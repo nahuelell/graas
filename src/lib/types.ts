@@ -91,6 +91,8 @@ export type Settings = {
   team: TeamMember[];
   /** Logo subido desde el panel. Si está vacío se usa el logo oficial en vectores. */
   logo: MediaAsset | null;
+  /** Opciones de "Qué necesitás" en el formulario de consulta. */
+  contact_options: string[];
   updated_at: string;
 };
 

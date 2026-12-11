@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NavPending } from "./nav-pending";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
@@ -22,7 +23,7 @@ export function RowActions({ table, id, published, editHref }: { table: Table; i
         {published ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
       </button>
       <Link href={editHref} title="Editar" className="grid size-9 place-items-center rounded-lg border border-line text-muted transition hover:border-brand hover:text-brand">
-        <Pencil className="size-4" />
+        <NavPending icon={<Pencil className="size-4" />} />
       </Link>
       <button
         title="Eliminar"
