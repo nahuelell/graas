@@ -23,7 +23,7 @@ export const ZONAS: Zona[] = [
     km: 0,
     ruta: "Nuestra fábrica está en el Parque Industrial de Crespo, sobre la Ruta Nacional 12.",
     perfil:
-      "Crespo, conocida como la Capital Nacional de la Avicultura, mueve todos los días alimentos que necesitan cadena de frío. Fabricamos acá desde 1985, así que podés ver tu carrocería térmica mientras se construye y resolver cualquier service a pocas cuadras.",
+      "Crespo, conocida como la Capital Nacional de la Avicultura, mueve todos los días alimentos que necesitan cadena de frío. Fabricamos acá desde 1980, así que podés ver tu carrocería térmica mientras se construye y resolver cualquier service a pocas cuadras.",
     cercanas: ["Ramírez", "Libertador San Martín", "Seguí", "Aldea Protestante", "Aldea Valle María"],
   },
   {

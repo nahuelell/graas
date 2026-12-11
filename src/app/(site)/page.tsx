@@ -5,7 +5,6 @@ import { Hero } from "@/components/site/hero";
 import { AutoFade } from "@/components/site/auto-fade";
 import { Intro, IntroGate } from "@/components/site/intro";
 import { RouteTruck } from "@/components/site/route-truck";
-import { GraasCut } from "@/components/site/graas-cut";
 import { MediaImage } from "@/components/site/media-image";
 import { Reveal, RevealImage, RevealLines } from "@/components/site/reveal";
 import { ThermalSplit } from "@/components/site/thermal-showcase";
@@ -36,22 +35,20 @@ export default async function HomePage() {
         images={settings.hero_images}
         whatsapp={wa}
       />
-      <GraasCut image={settings.hero_images[0]} />
-      <RouteTruck />
 
       {/* Presentación */}
       <section className="py-24 sm:py-32">
         <div className="container-x grid gap-14 lg:grid-cols-[1.6fr_1fr] lg:gap-24">
           <Reveal>
             <p className="text-2xl font-medium leading-snug sm:text-[2rem] sm:leading-[1.3]">
-              Desde 1985 fabricamos carrocerías térmicas y metálicas a medida en el Parque Industrial de Crespo, Entre Ríos. Con taller propio, service y trato directo con la fábrica.
+              Desde 1980 fabricamos carrocerías térmicas y metálicas a medida en el Parque Industrial de Crespo, Entre Ríos. Con taller propio, service y trato directo con la fábrica.
             </p>
           </Reveal>
           <Reveal delay={0.15}>
             <dl className="border-t border-rule">
               {[
                 ["Fábrica", "Parque Industrial de Crespo, Ruta 12"],
-                ["Trayectoria", "Empresa familiar desde 1985"],
+                ["Trayectoria", "Empresa familiar desde 1980"],
                 ["Entrega", "Con certificado para homologar"],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-6 border-b border-rule py-4">
@@ -75,6 +72,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <RouteTruck />
 
       <ThermalSplit image={thermalImage} whatsapp={waThermal} />
 
@@ -142,9 +141,9 @@ export default async function HomePage() {
             </Reveal>
             <ol className="mt-12 border-t border-rule">
               {[
-                ["1985", "Nace como Metalúrgica Santa María, en Crespo."],
+                ["1980", "Nace como Metalúrgica Santa María, en Crespo."],
                 ["1994", "Nos mudamos al Parque Industrial, sobre la Ruta 12."],
-                ["Hoy", "Fabricamos, reparamos y homologamos para toda la región."],
+                ["Hoy", "Fabricamos y reparamos carrocerías para toda la región."],
               ].map(([y, t], i) => (
                 <Reveal key={y} as="li" delay={i * 0.08} className="grid grid-cols-[5rem_1fr] gap-4 border-b border-rule py-4">
                   <span className="wide font-bold">{y}</span>

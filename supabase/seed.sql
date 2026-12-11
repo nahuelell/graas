@@ -19,9 +19,9 @@ values (
   'https://www.facebook.com/carroceriasgraas/',
   'Carrocerías Graas, Santiago Eichhorn 235, Crespo, Entre Ríos',
   E'Carrocerías\nhechas para\ntrabajar.',
-  'Carrocerías térmicas y metálicas en Crespo, Entre Ríos, desde 1985',
+  'Carrocerías térmicas y metálicas en Crespo, Entre Ríos, desde 1980',
   'Furgones térmicos y carrocerías metálicas a medida de tu camión. Diseño, fabricación y service en un solo lugar.',
-  'Somos una empresa familiar que desde 1985 trabaja en el sector metalúrgico, fabricando carrocerías para camiones, acoplados y furgones térmicos. Nacimos en Crespo como "Metalúrgica Santa María" y desde 1994 estamos en el Parque Industrial, sobre la Ruta Nacional 12.'
+  'Somos una empresa familiar que desde 1980 trabaja en el sector metalúrgico, fabricando carrocerías para camiones, acoplados y furgones térmicos. Nacimos en Crespo como "Metalúrgica Santa María" y desde 1994 estamos en el Parque Industrial, sobre la Ruta Nacional 12.'
 )
 on conflict (id) do nothing;
 

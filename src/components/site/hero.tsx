@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MediaAsset } from "@/lib/types";
 import { useIntroSeen } from "./intro";
 import { MediaImage } from "./media-image";
+import { CncGraas } from "./cnc-graas";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const INTERVAL = 6500;
@@ -117,6 +118,8 @@ export function Hero({
             </span>
           ))}
         </h1>
+        {/* Celular: el GRAAS cortado por CNC, chico, justo debajo del título */}
+        <CncGraas className="mt-6 w-[68%] max-w-xs md:hidden" />
 
         <div className="mt-10 border-t border-white/20 pt-8">
           <motion.div
@@ -134,12 +137,12 @@ export function Hero({
                 Ver carrocerías
               </Link>
             </div>
+            {/* Computadora: al costado, a la altura del botón */}
+            <CncGraas className="ml-auto hidden w-[clamp(15rem,24vw,22rem)] shrink-0 md:block" />
           </motion.div>
 
         </div>
       </div>
-      {/* Lugar para la mitad de arriba del GRAAS partido (ver GraasCut) */}
-      <div aria-hidden className="h-[calc(var(--graas-h)/2)]" />
     </section>
   );
 }

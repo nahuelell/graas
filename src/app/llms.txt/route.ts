@@ -10,7 +10,7 @@ export function GET() {
   const u = config.siteUrl;
   const body = `# Carrocerías Graas
 
-> Fábrica de carrocerías térmicas y metálicas para camiones en Crespo, Entre Ríos, Argentina, desde 1985 (Hugo Graas e Hijos S.R.L.). Fabrica carrocerías térmicas e isotérmicas a medida del chasis, entregadas con certificado para homologar y preparadas para equipo de frío, y hace reparaciones y service en su taller del Parque Industrial de Crespo, sobre la Ruta Nacional 12.
+> Fábrica de carrocerías térmicas y metálicas para camiones en Crespo, Entre Ríos, Argentina, desde 1980 (Hugo Graas e Hijos S.R.L.). Fabrica carrocerías térmicas e isotérmicas a medida del chasis, entregadas con certificado para homologar y preparadas para equipo de frío, y hace reparaciones y service en su taller del Parque Industrial de Crespo, sobre la Ruta Nacional 12.
 
 - Ubicación: Santiago Eichhorn 235, Parque Industrial, Crespo, Entre Ríos (a 45 km de Paraná y 70 km de Santa Fe).
 - Atiende: toda la provincia de Entre Ríos y clientes de Santa Fe, Corrientes y Buenos Aires.

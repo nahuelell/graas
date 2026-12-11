@@ -13,7 +13,7 @@ export function Footer({ settings }: { settings: Settings }) {
         <div>
           <SiteLogo logo={settings.logo} className="h-14" />
           <p className="mt-5 max-w-sm leading-relaxed text-white/60">
-            Fábrica de carrocerías y furgones térmicos desde 1985, en el Parque Industrial de Crespo, Entre Ríos.
+            Fábrica de carrocerías y furgones térmicos desde 1980, en el Parque Industrial de Crespo, Entre Ríos.
           </p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/45">
             Trabajamos para Crespo, Paraná, Diamante, Viale, Nogoyá, Victoria, Santa Fe y toda la región.

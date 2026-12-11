@@ -104,7 +104,7 @@ export function ThermalLanding({
               <p className="max-w-2xl text-lg leading-relaxed text-white/80">
                 {zona
                   ? zona.perfil
-                  : "Fabricamos carrocerías térmicas e isotérmicas a medida en Crespo, Entre Ríos, desde 1985. Para lácteos, carnes, alimentos y reparto refrigerado, con certificado para homologar y listas para el equipo de frío."}
+                  : "Fabricamos carrocerías térmicas e isotérmicas a medida en Crespo, Entre Ríos, desde 1980. Para lácteos, carnes, alimentos y reparto refrigerado, con certificado para homologar y listas para el equipo de frío."}
               </p>
               {zona && (
                 <p className="mt-4 max-w-2xl leading-relaxed text-steel">

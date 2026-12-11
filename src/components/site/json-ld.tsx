@@ -20,13 +20,13 @@ export function businessJsonLd(s: Settings) {
         name: s.company_name,
         legalName: s.legal_name ?? undefined,
         description:
-          "Fábrica de carrocerías térmicas y metálicas para camiones desde 1985 en el Parque Industrial de Crespo, Entre Ríos. Carrocerías térmicas e isotérmicas a medida, usados y reparaciones.",
+          "Fábrica de carrocerías térmicas y metálicas para camiones desde 1980 en el Parque Industrial de Crespo, Entre Ríos. Carrocerías térmicas e isotérmicas a medida, usados y reparaciones.",
         url: config.siteUrl,
         logo: `${config.siteUrl}/brand/logo-graas.png`,
         image: `${config.siteUrl}/og?title=${encodeURIComponent("Carrocerías hechas para trabajar")}`,
         telephone: phoneE164(s.phone),
         email: s.email ?? undefined,
-        foundingDate: "1985",
+        foundingDate: "1980",
         address: {
           "@type": "PostalAddress",
           streetAddress: s.address ?? undefined,

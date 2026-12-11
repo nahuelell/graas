@@ -5,7 +5,7 @@ import { ogImage } from "@/lib/seo";
 
 const TITLE = "Carrocerías térmicas en Entre Ríos | Fábrica Graas en Crespo";
 const DESCRIPTION =
-  "Fabricamos carrocerías térmicas e isotérmicas a medida en Crespo, Entre Ríos, desde 1985. Para lácteos, carnes y reparto refrigerado. Con certificado para homologar. Atendemos Paraná, Santa Fe y toda la región.";
+  "Fabricamos carrocerías térmicas e isotérmicas a medida en Crespo, Entre Ríos, desde 1980. Para lácteos, carnes y reparto refrigerado. Con certificado para homologar. Atendemos Paraná, Santa Fe y toda la región.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     url: "/carrocerias-termicas",
-    images: [ogImage("Carrocerías térmicas en Entre Ríos", "Fábrica en Crespo desde 1985")],
+    images: [ogImage("Carrocerías térmicas en Entre Ríos", "Fábrica en Crespo desde 1980")],
   },
 };
 

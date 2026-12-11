@@ -9,7 +9,7 @@ import { ImageResponse } from "next/og";
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const title = (searchParams.get("title") || "Carrocerías hechas para trabajar").slice(0, 90);
-  const sub = (searchParams.get("sub") || "Fábrica en Crespo, Entre Ríos, desde 1985").slice(0, 80);
+  const sub = (searchParams.get("sub") || "Fábrica en Crespo, Entre Ríos, desde 1980").slice(0, 80);
 
   const dir = join(process.cwd(), "src/fonts/og");
   const [bold, label, regular, logo] = await Promise.all([

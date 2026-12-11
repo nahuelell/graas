@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const title = `Carrocerías térmicas en ${z.ciudad} | Graas`;
   const description =
     z.km === 0
-      ? `Fábrica de carrocerías térmicas en ${z.ciudad}, Entre Ríos, desde 1985. A medida de tu chasis, con certificado para homologar y service propio.`
+      ? `Fábrica de carrocerías térmicas en ${z.ciudad}, Entre Ríos, desde 1980. A medida de tu chasis, con certificado para homologar y service propio.`
       : `Carrocerías térmicas a medida para ${z.ciudad}, ${z.provincia}. Fabricamos en Crespo, Entre Ríos, ${kmText(z)}. Lácteos, carnes y reparto refrigerado.`;
   return {
     title: { absolute: title },

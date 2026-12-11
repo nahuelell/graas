@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s | Carrocerías Graas",
   },
   description:
-    "Fábrica de carrocerías desde 1985 en el Parque Industrial de Crespo, Entre Ríos. Fábrica de carrocerías térmicas y metálicas en Crespo, Entre Ríos, desde 1985. A medida de tu chasis, con certificado para homologar, usados y service propio.",
+    "Fábrica de carrocerías desde 1980 en el Parque Industrial de Crespo, Entre Ríos. Fábrica de carrocerías térmicas y metálicas en Crespo, Entre Ríos, desde 1980. A medida de tu chasis, con certificado para homologar, usados y service propio.",
   keywords: [
     "carrocería térmica",
     "carrocerías térmicas",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     locale: "es_AR",
     siteName: "Carrocerías Graas",
     title: "Carrocerías Graas | Carrocerías y furgones térmicos en Crespo, Entre Ríos",
-    description: "Fábrica de carrocerías desde 1985. Furgones térmicos y carrocerías metálicas a medida de tu chasis.",
+    description: "Fábrica de carrocerías desde 1980. Furgones térmicos y carrocerías metálicas a medida de tu chasis.",
     images: [ogImage("Carrocerías hechas para trabajar")],
   },
   twitter: { card: "summary_large_image", images: [ogImage("Carrocerías hechas para trabajar").url] },

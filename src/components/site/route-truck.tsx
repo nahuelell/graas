@@ -38,7 +38,7 @@ export function RouteTruck() {
   });
 
   return (
-    <section aria-label="Zona de entrega" className="border-b border-rule bg-paper pb-14 pt-8 sm:pb-20 sm:pt-12">
+    <section aria-label="Zona de entrega" className="border-y border-rule bg-paper py-14 sm:py-20">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <p className="label">Fabricamos en Crespo, entregamos en toda la región</p>
