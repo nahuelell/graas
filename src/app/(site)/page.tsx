@@ -33,6 +33,7 @@ export default async function HomePage() {
         subtitle={settings.hero_subtitle || ""}
         images={settings.hero_images}
         whatsapp={wa}
+        interval={settings.hero_interval}
       />
 
       {/* Presentación */}

@@ -7,6 +7,16 @@ export type MediaAsset = {
   alt?: string;
   /** Punto que no se corta al recortar la foto (0–100 %). */
   focus?: { x: number; y: number };
+  /** Textos propios de esta foto en la portada (si faltan, se usan los generales). */
+  caption?: HeroCaption;
+};
+
+export type HeroCaption = {
+  kicker?: string;
+  title?: string;
+  subtitle?: string;
+  link_label?: string;
+  link_href?: string;
 };
 
 export type Spec = { label: string; value: string };
@@ -83,6 +93,8 @@ export type Settings = {
   hero_kicker: string | null;
   hero_subtitle: string | null;
   hero_title: string | null;
+  /** Segundos entre foto y foto en la portada. */
+  hero_interval: number;
   hero_images: MediaAsset[];
   about: string | null;
   notify_email: string | null;

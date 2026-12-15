@@ -37,7 +37,26 @@ const clampPct = (n: unknown) => Math.min(100, Math.max(0, Math.round(Number(n) 
 const cleanMedia = (items: MediaAsset[]) =>
   (Array.isArray(items) ? items : [])
     .filter((m) => m?.url && m?.public_id)
-    .map((m) => (m.focus ? { ...m, focus: { x: clampPct(m.focus.x), y: clampPct(m.focus.y) } } : m));
+    .map((m) => {
+      const out: MediaAsset = { ...m };
+      if (m.focus) out.focus = { x: clampPct(m.focus.x), y: clampPct(m.focus.y) };
+      else delete out.focus;
+      const c = m.caption;
+      const txt = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+      if (c && typeof c === "object") {
+        const href = txt(c.link_href, 200);
+        const caption = {
+          kicker: txt(c.kicker, 80),
+          title: txt(c.title, 120),
+          subtitle: txt(c.subtitle, 240),
+          link_label: txt(c.link_label, 40),
+          link_href: /^(\/|https:\/\/)/.test(href) ? href : "",
+        };
+        if (Object.values(caption).some(Boolean)) out.caption = caption;
+        else delete out.caption;
+      } else delete out.caption;
+      return out;
+    });
 
 function removedAssets(before: MediaAsset[] = [], after: MediaAsset[] = []) {
   const keep = new Set(after.map((a) => a.public_id));
@@ -238,6 +257,7 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     hero_title: strOrNull(f, "hero_title"),
     hero_kicker: strOrNull(f, "hero_kicker"),
     hero_subtitle: strOrNull(f, "hero_subtitle"),
+    hero_interval: Math.min(20, Math.max(4, Number(f.get("hero_interval")) || 7)),
     about: strOrNull(f, "about"),
     notify_email: strOrNull(f, "notify_email"),
     jobs_email: strOrNull(f, "jobs_email"),
@@ -250,7 +270,7 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
   let { error } = await supabase.from("settings").upsert(payload);
   // Columnas nuevas que pueden faltar si no se corrieron los SQL 004 / 005: guardamos el resto igual.
   const missing: string[] = [];
-  for (const col of ["logo", "contact_options"] as const) {
+  for (const col of ["logo", "contact_options", "hero_interval"] as const) {
     if (error && new RegExp(col).test(error.message)) {
       missing.push(col);
       delete (payload as Record<string, unknown>)[col];
@@ -273,8 +293,9 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
   );
   updateTag(TAGS.settings);
   if (missing.length) {
-    const files = [missing.includes("logo") && "004-logo.sql", missing.includes("contact_options") && "005-opciones-consulta.sql"].filter(Boolean).join(" y ");
-    return { ok: false, message: `Se guardó todo menos ${missing.length > 1 ? "el logo y las opciones del formulario" : missing[0] === "logo" ? "el logo" : "las opciones del formulario"}: falta correr ${files} en Supabase.` };
+    const NAMES = { logo: ["el logo", "004-logo.sql"], contact_options: ["las opciones del formulario", "005-opciones-consulta.sql"], hero_interval: ["el tiempo entre fotos", "006-portada-textos.sql"] } as const;
+    const list = missing.map((m) => NAMES[m as keyof typeof NAMES]);
+    return { ok: false, message: `Se guardó todo menos ${list.map((x) => x[0]).join(" y ")}: falta correr ${list.map((x) => x[1]).join(" y ")} en Supabase.` };
   }
   return { ok: true, message: "Ajustes guardados. Ya se ven en la web." };
 }

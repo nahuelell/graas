@@ -35,7 +35,19 @@ export const demoSettings: Settings = {
   hero_subtitle:
     "Furgones térmicos y carrocerías metálicas a medida de tu camión. Diseño, fabricación y service en un solo lugar.",
   // Fotos de portada (máx. 10). La primera es la que aparece siempre al entrar: idealmente un furgón térmico.
-  hero_images: [img("truck", "Camión con carrocería Graas"), img("taller", "Soldadura en el taller de Graas")],
+  hero_images: [
+    img("truck", "Camión con carrocería Graas"),
+    {
+      ...img("taller", "Soldadura en el taller de Graas"),
+      caption: {
+        kicker: "Taller propio en Crespo",
+        title: "Reparamos y\nrenovamos tu\ncarrocería",
+        subtitle: "Service de térmicos, chapa, arenado y pintura con el mismo equipo que fabrica.",
+        link_label: "Ver el taller",
+        link_href: "/#taller",
+      },
+    },
+  ],
   about:
     'Somos una empresa familiar que desde 1980 trabaja en el sector metalúrgico, fabricando carrocerías para camiones, acoplados y furgones térmicos. Nacimos en Crespo como "Metalúrgica Santa María" y desde 1994 estamos en el Parque Industrial, sobre la Ruta Nacional 12.',
   notify_email: null,
@@ -43,6 +55,7 @@ export const demoSettings: Settings = {
   about_images: [img("taller", "Soldadura en el taller de Graas")],
   team: [],
   logo: null,
+  hero_interval: 7,
   contact_options: DEFAULT_CONTACT_OPTIONS,
   updated_at: now,
 };

@@ -227,6 +227,7 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
               label="Subir fotos"
               initial={s?.hero_images ?? []}
               aspect="16/9"
+              captions
               guide={{ where: "fondo de la pantalla de inicio. En computadora ocupa toda la pantalla (16:9); en el celular se ve en un recuadro 4:3 arriba del título.", size: "1920 × 1080 px, horizontal." }}
               crops={[
                 { label: "Computadora (pantalla completa)", aspect: "16/9" },
@@ -234,11 +235,20 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
               ]}
             />
           </Field>
-          <Field label="Título grande" hint="Escribí cada renglón en una línea nueva.">
+          <Field label="Título grande general" hint="Escribí cada renglón en una línea nueva. Se usa en las fotos que no tienen texto propio.">
             <textarea name="hero_title" rows={3} defaultValue={s?.hero_title ?? "Carrocerías\nhechas para\ntrabajar."} className={inputCls + " text-lg font-semibold"} />
           </Field>
           <Field label="Texto superior (chico)"><input name="hero_kicker" defaultValue={s?.hero_kicker ?? ""} className={inputCls} /></Field>
           <Field label="Bajada"><textarea name="hero_subtitle" rows={3} defaultValue={s?.hero_subtitle ?? ""} className={inputCls} /></Field>
+          <Field label="Cambia de foto cada" hint="Cada foto puede tener sus propios textos (botón “T” en cada foto). Si no, usa el título, la etiqueta y la bajada de arriba.">
+            <select name="hero_interval" defaultValue={String(s?.hero_interval ?? 7)} className={inputCls}>
+              {[5, 6, 7, 8, 10, 12, 15].map((n) => (
+                <option key={n} value={n}>
+                  {n} segundos
+                </option>
+              ))}
+            </select>
+          </Field>
         </Section>
         <div className="space-y-6">
           <Section title="Contacto">

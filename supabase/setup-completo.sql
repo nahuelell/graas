@@ -347,6 +347,13 @@ alter table public.settings add column if not exists logo jsonb; -- { public_id,
 alter table public.settings add column if not exists contact_options jsonb; -- ["Carrocería térmica", ...]
 
 -- ============================================================================
+--  Portada: tiempo entre fotos (Ajustes → Portada → "Cambia cada").
+--  Los textos de cada foto se guardan junto a la foto (no necesitan columna nueva).
+--  Corré este archivo en Supabase → SQL Editor. Se puede repetir sin problema.
+-- ============================================================================
+alter table public.settings add column if not exists hero_interval int default 7;
+
+-- ============================================================================
 --  ÚLTIMO PASO: dar permisos de administrador
 --  1) Supabase → Authentication → Users → Add user → Create new user
 --       Email:    graascarrocerias@graas.com.ar

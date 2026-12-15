@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Crosshair, ImagePlus, LoaderCircle, Ruler, Star, Trash2, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, Crosshair, ImagePlus, LoaderCircle, Ruler, Star, Trash2, Type, Video } from "lucide-react";
+import { CaptionEditor } from "./caption-editor";
 import { FocusEditor, focusStyle, type Crop } from "./focus-editor";
 import type { MediaAsset } from "@/lib/types";
 import { mediaUrl } from "@/lib/cloudinary";
@@ -66,7 +67,10 @@ export function ImageUploader({
   fit = "cover",
   guide,
   crops,
+  captions = false,
 }: {
+  /** Permite cargar textos propios por foto (portada). */
+  captions?: boolean;
   /** Proporción del recuadro, igual a cómo se ve en la web (ej: "16/9", "4/3"). */
   aspect?: string;
   /** "contain" para logos: se ve entera, sin recortar. */
@@ -100,6 +104,7 @@ export function ImageUploader({
   const [uploading, setUploading] = useState<Uploading[]>([]);
   const [drag, setDrag] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
+  const [captioning, setCaptioning] = useState<number | null>(null);
   const canFocus = fit === "cover" && !accept.startsWith("video");
   const frames: Crop[] = crops?.length ? crops : [{ label: "Así se ve en la web", aspect }];
   const setFocus = (i: number, focus: { x: number; y: number }) => setItems((cur) => cur.map((it, k) => (k === i ? { ...it, focus } : it)));
@@ -186,6 +191,19 @@ export function ImageUploader({
             {multiple && i === 0 && (
               <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-[0.6rem] font-bold text-on-brand uppercase">Portada</span>
             )}
+            {captions && (
+              <button
+                type="button"
+                onClick={() => setCaptioning(i)}
+                className={cn(
+                  "absolute right-2 top-2 max-w-[70%] truncate rounded-full px-2 py-0.5 text-[0.6rem] font-bold",
+                  it.caption?.title ? "bg-[#0d0d0f]/85 text-[#fff]" : "bg-[#0d0d0f]/60 text-[#fff]/70",
+                )}
+                title="Editar textos de esta foto"
+              >
+                {it.caption?.title ? it.caption.title.split(/\n/)[0] : "Textos generales"}
+              </button>
+            )}
             <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-ink to-transparent p-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
               {multiple ? (
                 <div className="flex gap-1">
@@ -195,6 +213,9 @@ export function ImageUploader({
                 </div>
               ) : <span />}
               <div className="flex gap-1">
+                {captions && it.resource_type !== "video" && (
+                  <IconBtn label="Textos de esta foto" onClick={() => setCaptioning(i)}><Type className="size-3.5" /></IconBtn>
+                )}
                 {canFocus && it.resource_type !== "video" && (
                   <IconBtn label="Encuadrar: elegir qué parte no se corta" onClick={() => setEditing(i)}><Crosshair className="size-3.5" /></IconBtn>
                 )}
@@ -249,6 +270,17 @@ export function ImageUploader({
         }}
       />
       {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
+      {captioning !== null && items[captioning] && (
+        <CaptionEditor
+          asset={items[captioning]}
+          onClose={() => setCaptioning(null)}
+          onSave={(caption) => {
+            const idx = captioning;
+            setItems((cur) => cur.map((it, k) => (k === idx ? { ...it, caption } : it)));
+            setCaptioning(null);
+          }}
+        />
+      )}
       {editing !== null && items[editing] && (
         <FocusEditor
           asset={items[editing]}
