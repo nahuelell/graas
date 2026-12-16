@@ -27,7 +27,7 @@ export default async function AdminCatalogoPage({ searchParams }: { searchParams
                 </>
               }
             >
-              <RowActions table="products" id={p.id} published={p.published} editHref={`/admin/catalogo/${p.id}`} />
+              <RowActions table="products" id={p.id} published={p.published} editHref={`/admin/catalogo/${p.id}`} name={p.title} />
             </ListRow>
           ))}
         </ul>

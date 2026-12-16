@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ThemeScript } from "@/components/admin/theme-toggle";
+import { Feedback } from "@/components/admin/feedback";
 
 export const metadata: Metadata = {
   title: { default: "Panel", template: "%s · Panel Graas" },
@@ -11,6 +12,7 @@ export default function AdminRootLayout({ children }: { children: React.ReactNod
     <div id="admin-root" data-admin-theme="dark" suppressHydrationWarning className="min-h-screen bg-ink text-white">
       <ThemeScript />
       {children}
+      <Feedback />
     </div>
   );
 }

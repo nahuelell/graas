@@ -28,7 +28,7 @@ export default async function PostulacionesPage() {
       {apps.length ? (
         <ul className="space-y-3">
           {apps.map((a) => (
-            <li key={a.id} className={cn("card p-5", !a.is_read && "border-brand/50")}>
+            <li key={a.id} data-row className={cn("card p-5", !a.is_read && "border-brand/50")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="flex items-center gap-2 font-bold">
@@ -40,7 +40,7 @@ export default async function PostulacionesPage() {
                     {a.position ? ` · ${a.position}` : ""}
                   </p>
                 </div>
-                <ApplicationActions id={a.id} cvPath={a.cv_path} isRead={a.is_read} />
+                <ApplicationActions id={a.id} cvPath={a.cv_path} isRead={a.is_read} name={a.name} />
               </div>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
                 {a.city && <span className="flex items-center gap-1.5"><MapPin className="size-3.5" />{a.city}</span>}

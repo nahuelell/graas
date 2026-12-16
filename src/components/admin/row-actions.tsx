@@ -7,10 +7,12 @@ import { useTransition } from "react";
 import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
 import { deleteItem, deleteLead, markLead, setUsadoStatus, togglePublished } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
+import { confirmDialog, removeOptimistic } from "./feedback";
 
 type Table = "usados" | "products" | "trabajos";
+const KIND: Record<Table, string> = { usados: "Usado", products: "Modelo", trabajos: "Trabajo" };
 
-export function RowActions({ table, id, published, editHref }: { table: Table; id: string; published: boolean; editHref: string }) {
+export function RowActions({ table, id, published, editHref, name }: { table: Table; id: string; published: boolean; editHref: string; name?: string }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   return (
@@ -27,8 +29,15 @@ export function RowActions({ table, id, published, editHref }: { table: Table; i
       </Link>
       <button
         title="Eliminar"
-        onClick={() => {
-          if (confirm("¿Eliminar definitivamente? También se borran sus fotos.")) start(() => deleteItem(table, id));
+        onClick={async (e) => {
+          const el = e.currentTarget;
+          const ok = await confirmDialog({
+            title: `¿Borrar ${name ? `“${name}”` : "este elemento"}?`,
+            body: "Se borra de la web y también sus fotos. No se puede deshacer.",
+          });
+          if (!ok) return;
+          const done = await removeOptimistic(el, () => deleteItem(table, id), `${KIND[table]} borrado${name ? `: ${name}` : ""}`);
+          if (done) router.refresh();
         }}
         className="grid size-9 place-items-center rounded-lg border border-line text-muted transition hover:border-red-400 hover:text-red-300"
       >
@@ -63,7 +72,7 @@ export function StatusSelect({ id, status }: { id: string; status: string }) {
   );
 }
 
-export function LeadActions({ id, isRead }: { id: string; isRead: boolean }) {
+export function LeadActions({ id, isRead, name }: { id: string; isRead: boolean; name?: string }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   return (
@@ -75,8 +84,12 @@ export function LeadActions({ id, isRead }: { id: string; isRead: boolean }) {
         {isRead ? "Marcar como nueva" : "Marcar como leída"}
       </button>
       <button
-        onClick={() => {
-          if (confirm("¿Eliminar esta consulta?")) start(async () => { await deleteLead(id); router.refresh(); });
+        onClick={async (e) => {
+          const el = e.currentTarget;
+          const ok = await confirmDialog({ title: `¿Borrar la consulta${name ? ` de ${name}` : ""}?`, body: "No se puede deshacer." });
+          if (!ok) return;
+          const done = await removeOptimistic(el, () => deleteLead(id), `Consulta borrada${name ? `: ${name}` : ""}`);
+          if (done) router.refresh();
         }}
         className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-muted hover:border-red-400 hover:text-red-300"
       >

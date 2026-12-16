@@ -29,7 +29,7 @@ export default async function AdminUsadosPage({ searchParams }: { searchParams: 
               }
             >
               <StatusSelect id={u.id} status={u.status} />
-              <RowActions table="usados" id={u.id} published={u.published} editHref={`/admin/usados/${u.id}`} />
+              <RowActions table="usados" id={u.id} published={u.published} editHref={`/admin/usados/${u.id}`} name={u.title} />
             </ListRow>
           ))}
         </ul>

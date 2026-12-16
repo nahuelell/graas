@@ -40,7 +40,7 @@ export function Thumb({ images, category }: { images: MediaAsset[]; category: st
 
 export function ListRow({ thumb, title, meta, children, href }: { thumb: ReactNode; title: string; meta: ReactNode; children: ReactNode; href: string }) {
   return (
-    <li className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap">
+    <li data-row className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap">
       {thumb}
       <Link href={href} className="min-w-0 flex-1">
         <p className="truncate font-semibold hover:text-brand">{title}</p>

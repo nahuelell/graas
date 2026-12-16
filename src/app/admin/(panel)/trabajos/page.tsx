@@ -28,7 +28,7 @@ export default async function AdminTrabajosPage({ searchParams }: { searchParams
                 </>
               }
             >
-              <RowActions table="trabajos" id={t.id} published={t.published} editHref={`/admin/trabajos/${t.id}`} />
+              <RowActions table="trabajos" id={t.id} published={t.published} editHref={`/admin/trabajos/${t.id}`} name={t.title} />
             </ListRow>
           ))}
         </ul>

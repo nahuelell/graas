@@ -201,11 +201,10 @@ export async function deleteItem(table: Table, id: string) {
   const supabase = await createSessionClient();
   const { data } = await supabase.from(table).select("images").eq("id", id).maybeSingle();
   const { error } = await supabase.from(table).delete().eq("id", id);
-  if (!error) {
-    await destroyAssets((data?.images as MediaAsset[]) ?? []);
-    updateTag(TABLE_TAG[table]);
-  }
-  redirect(TABLE_PATH[table]);
+  if (error) return { ok: false };
+  await destroyAssets((data?.images as MediaAsset[]) ?? []);
+  updateTag(TABLE_TAG[table]);
+  return { ok: true };
 }
 
 export async function togglePublished(table: Table, id: string, published: boolean) {
@@ -311,7 +310,8 @@ export async function markLead(id: string, is_read: boolean) {
 export async function deleteLead(id: string) {
   await requireAdmin();
   const supabase = await createSessionClient();
-  await supabase.from("leads").delete().eq("id", id);
+  const { error } = await supabase.from("leads").delete().eq("id", id);
+  return { ok: !error };
 }
 
 // ── Postulaciones ────────────────────────────────────────────────────────────
@@ -325,8 +325,10 @@ export async function deleteApplication(id: string) {
   await requireAdmin();
   const supabase = await createSessionClient();
   const { data } = await supabase.from("applications").select("cv_path").eq("id", id).maybeSingle();
+  const { error } = await supabase.from("applications").delete().eq("id", id);
+  if (error) return { ok: false };
   if (data?.cv_path) await supabase.storage.from("cvs").remove([data.cv_path]);
-  await supabase.from("applications").delete().eq("id", id);
+  return { ok: true };
 }
 
 /** Link temporal (2 minutos) para ver o descargar un CV del bucket privado. */

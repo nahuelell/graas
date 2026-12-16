@@ -13,7 +13,7 @@ export default async function ConsultasPage() {
       {leads.length ? (
         <ul className="space-y-3">
           {leads.map((l) => (
-            <li key={l.id} className={cn("card p-5", !l.is_read && "border-brand/50")}>
+            <li key={l.id} data-row className={cn("card p-5", !l.is_read && "border-brand/50")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="flex items-center gap-2 font-bold">
@@ -24,7 +24,7 @@ export default async function ConsultasPage() {
                     {formatDate(l.created_at)} · {l.interest || "Consulta general"} {l.source ? `· desde ${l.source}` : ""}
                   </p>
                 </div>
-                <LeadActions id={l.id} isRead={l.is_read} />
+                <LeadActions id={l.id} isRead={l.is_read} name={l.name} />
               </div>
               {l.message && <p className="mt-3 whitespace-pre-line text-sm text-white/85">{l.message}</p>}
               <div className="mt-4 flex flex-wrap gap-2">
