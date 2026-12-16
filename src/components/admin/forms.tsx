@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
-import { ExternalLink } from "lucide-react";
-import { saveProduct, saveSettings, saveTrabajo, saveUsado, type FormState } from "@/app/admin/actions";
+import { saveProduct, saveSettings, saveTrabajo, saveUsado } from "@/app/admin/actions";
 import { CATEGORIES } from "@/lib/catalog";
 import type { Product, Settings, Trabajo, Usado } from "@/lib/types";
 import { BrandLogo } from "@/components/brand-logo";
@@ -11,7 +9,8 @@ import { ImageUploader } from "./image-uploader";
 import { OptionsEditor } from "./options-editor";
 import { SpecsEditor } from "./specs-editor";
 import { TeamEditor } from "./team-editor";
-import { Field, FormMessage, inputCls, Section, SubmitButton, Toggle } from "./ui";
+import { Field, Help, inputCls, Section, Toggle } from "./ui";
+import { FormFooter } from "./form-footer";
 
 function CategorySelect({ defaultValue }: { defaultValue?: string }) {
   return (
@@ -23,22 +22,6 @@ function CategorySelect({ defaultValue }: { defaultValue?: string }) {
   );
 }
 
-function FormFooter({ state, viewHref }: { state: FormState; viewHref?: string }) {
-  return (
-    <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-3 border-t border-line bg-ink/90 px-1 py-4 backdrop-blur">
-      <SubmitButton />
-      {viewHref && (
-        <Link href={viewHref} target="_blank" className="btn-ghost py-3.5">
-          Ver en la web <ExternalLink className="size-4" />
-        </Link>
-      )}
-      <div className="w-full sm:w-auto sm:flex-1">
-        <FormMessage state={state} />
-      </div>
-    </div>
-  );
-}
-
 // ── Usado ────────────────────────────────────────────────────────────────────
 export function UsadoForm({ usado }: { usado?: Usado | null }) {
   const [state, action] = useActionState(saveUsado, null);
@@ -47,7 +30,7 @@ export function UsadoForm({ usado }: { usado?: Usado | null }) {
       {usado && <input type="hidden" name="id" value={usado.id} />}
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
-          <Section title="Fotos" description="Subí varias fotos. La primera es la portada.">
+          <Section title="Fotos" description="Subí varias fotos. La primera es la portada." help="Subí fotos desde la compu o el celular (podés arrastrarlas). Con las flechas las ordenás; la primera es la que se ve en la tarjeta. Con la mira (⌖) elegís qué parte de la foto nunca se corta.">
             <ImageUploader
               name="images"
               folder="usados"
@@ -58,7 +41,7 @@ export function UsadoForm({ usado }: { usado?: Usado | null }) {
             />
           </Section>
           <Section title="Datos de la unidad">
-            <Field label="Título *"><input name="title" required defaultValue={usado?.title} placeholder="Ej: Baranda volcable 5,40 m" className={inputCls} /></Field>
+            <Field label="Título *" help="Es el nombre que se ve en la tarjeta y en Google. Ej: “Baranda volcable 5,40 m – Iveco Tector”."><input name="title" required defaultValue={usado?.title} placeholder="Ej: Baranda volcable 5,40 m" className={inputCls} /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Tipo"><CategorySelect defaultValue={usado?.category} /></Field>
               <Field label="Año"><input name="year" type="number" min={1950} max={2100} defaultValue={usado?.year ?? ""} className={inputCls} /></Field>
@@ -66,13 +49,13 @@ export function UsadoForm({ usado }: { usado?: Usado | null }) {
             <Field label="Resumen" hint="Una línea que aparece en la tarjeta."><input name="summary" defaultValue={usado?.summary ?? ""} className={inputCls} /></Field>
             <Field label="Descripción"><textarea name="description" rows={5} defaultValue={usado?.description ?? ""} className={inputCls} /></Field>
           </Section>
-          <Section title="Características" description="Medidas, chasis, estado, accesorios...">
+          <Section title="Características" description="Medidas, chasis, estado, accesorios..." help="Cada renglón es un dato con su nombre y valor (ej: Largo → 5,40 m). Se muestran como ficha técnica en la página de la unidad.">
             <SpecsEditor name="specs" initial={usado?.specs} />
           </Section>
         </div>
         <div className="space-y-6">
           <Section title="Estado y precio">
-            <Field label="Estado">
+            <Field label="Estado" help="Disponible: se puede comprar. Reservado: aparece con un cartel de reservado. Vendido: queda en la web marcado como vendido (sirve para mostrar movimiento); si no querés que se vea, apagá “Publicado”.">
               <select name="status" defaultValue={usado?.status ?? "disponible"} className={inputCls}>
                 <option value="disponible">Disponible</option>
                 <option value="reservado">Reservado</option>
@@ -82,17 +65,17 @@ export function UsadoForm({ usado }: { usado?: Usado | null }) {
             <Field label="Precio (ARS)" hint="Opcional. Si no se muestra, dice “Consultar”.">
               <input name="price" inputMode="numeric" defaultValue={usado?.price ?? ""} placeholder="Ej: 8500000" className={inputCls} />
             </Field>
-            <Toggle name="show_price" defaultChecked={usado?.show_price ?? false} label="Mostrar precio en la web" />
+            <Toggle name="show_price" defaultChecked={usado?.show_price ?? false} label="Mostrar precio en la web" help="Si está apagado, el precio queda guardado solo para vos y en la web dice “Consultar”." />
           </Section>
           <Section title="Publicación">
-            <Toggle name="published" defaultChecked={usado?.published ?? true} label="Publicado" hint="Si lo apagás, no se ve en la web." />
-            <Toggle name="featured" defaultChecked={usado?.featured ?? false} label="Destacado" hint="Aparece primero en el inicio." />
-            <Field label="Orden" hint="Menor número = aparece antes."><input name="sort" type="number" defaultValue={usado?.sort ?? 0} className={inputCls} /></Field>
-            <Field label="URL" hint="Se genera sola a partir del título."><input name="slug" defaultValue={usado?.slug ?? ""} placeholder="baranda-volcable-5-40" className={inputCls} /></Field>
+            <Toggle name="published" defaultChecked={usado?.published ?? true} label="Publicado" hint="Si lo apagás, no se ve en la web." help="Apagalo para guardar un borrador o esconder la unidad sin borrarla." />
+            <Toggle name="featured" defaultChecked={usado?.featured ?? false} label="Destacado" hint="Aparece primero en el inicio." help="Los destacados salen en la sección Usados de la página de inicio." />
+            <Field label="Orden" hint="Menor número = aparece antes." help="Número para ordenar a mano: 1 va antes que 2. Si todos tienen 0, se ordenan por fecha (los más nuevos primero)."><input name="sort" type="number" defaultValue={usado?.sort ?? 0} className={inputCls} /></Field>
+            <Field label="URL" hint="Se genera sola a partir del título." help="Es la dirección de la página (graas.com.ar/…). Se arma sola con el título; cambiala solo si sabés lo que hacés, porque los links viejos dejan de andar."><input name="slug" defaultValue={usado?.slug ?? ""} placeholder="baranda-volcable-5-40" className={inputCls} /></Field>
           </Section>
         </div>
       </div>
-      <FormFooter state={state} viewHref={usado ? `/usados/${usado.slug}` : undefined} />
+      <FormFooter state={state} backHref="/admin/usados" backLabel="Volver a usados" viewHref={usado ? `/usados/${usado.slug}` : undefined} />
     </form>
   );
 }
@@ -105,7 +88,7 @@ export function ProductForm({ product }: { product?: Product | null }) {
       {product && <input type="hidden" name="id" value={product.id} />}
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
-          <Section title="Fotos (hasta 5)" description="En la web pasan solas, una detrás de otra. La primera es la portada.">
+          <Section title="Fotos (hasta 5)" description="En la web pasan solas, una detrás de otra. La primera es la portada." help="Subí fotos desde la compu o el celular (podés arrastrarlas). Con las flechas las ordenás; la primera es la que se ve en la tarjeta. Con la mira (⌖) elegís qué parte de la foto nunca se corta.">
             <ImageUploader
               name="images"
               folder="catalogo"
@@ -121,28 +104,28 @@ export function ProductForm({ product }: { product?: Product | null }) {
           </Section>
           <Section title="Contenido">
             <Field label="Nombre *"><input name="title" required defaultValue={product?.title} placeholder="Ej: Furgón térmico" className={inputCls} /></Field>
-            <Field label="Tipo"><CategorySelect defaultValue={product?.category} /></Field>
-            <Field label="Resumen"><input name="summary" defaultValue={product?.summary ?? ""} className={inputCls} /></Field>
+            <Field label="Tipo" help="Define en qué filtro del catálogo aparece. Los de tipo “Térmicas” también salen en la página de carrocerías térmicas."><CategorySelect defaultValue={product?.category} /></Field>
+            <Field label="Resumen" help="Una frase corta que se lee en la tarjeta del catálogo."><input name="summary" defaultValue={product?.summary ?? ""} className={inputCls} /></Field>
             <Field label="Descripción"><textarea name="description" rows={6} defaultValue={product?.description ?? ""} className={inputCls} /></Field>
           </Section>
-          <Section title="Características">
+          <Section title="Características" help="Cada renglón es un dato con su nombre y valor (ej: Aislación → poliuretano 80 mm). Se ven como ficha técnica.">
             <SpecsEditor name="specs" initial={product?.specs} />
           </Section>
         </div>
         <div className="space-y-6">
           <Section title="Publicación">
-            <Toggle name="published" defaultChecked={product?.published ?? true} label="Publicado" />
-            <Toggle name="featured" defaultChecked={product?.featured ?? false} label="Destacado en el inicio" />
-            <Field label="Orden"><input name="sort" type="number" defaultValue={product?.sort ?? 0} className={inputCls} /></Field>
-            <Field label="URL"><input name="slug" defaultValue={product?.slug ?? ""} className={inputCls} /></Field>
+            <Toggle name="published" defaultChecked={product?.published ?? true} label="Publicado" help="Apagalo para esconder el modelo sin borrarlo." />
+            <Toggle name="featured" defaultChecked={product?.featured ?? false} label="Destacado en el inicio" help="Los destacados salen en la sección Carrocerías de la página de inicio." />
+            <Field label="Orden" help="Número para ordenar a mano: 1 va antes que 2. Si todos tienen 0, se ordenan por fecha (los más nuevos primero)."><input name="sort" type="number" defaultValue={product?.sort ?? 0} className={inputCls} /></Field>
+            <Field label="URL" help="Es la dirección de la página (graas.com.ar/…). Se arma sola con el título; cambiala solo si sabés lo que hacés, porque los links viejos dejan de andar."><input name="slug" defaultValue={product?.slug ?? ""} className={inputCls} /></Field>
           </Section>
-          <Section title="Google (SEO)" description="Opcional. Si lo dejás vacío se arma solo.">
+          <Section title="Google (SEO)" description="Opcional. Si lo dejás vacío se arma solo." help="Es el título y el texto que muestra Google en los resultados. Título: hasta 60 letras, con el nombre del producto y “Crespo” o “Entre Ríos”. Descripción: hasta 155 letras, qué es y por qué elegirlos.">
             <Field label="Título para Google"><input name="seo_title" maxLength={70} defaultValue={product?.seo_title ?? ""} className={inputCls} /></Field>
             <Field label="Descripción para Google"><textarea name="seo_description" maxLength={160} rows={3} defaultValue={product?.seo_description ?? ""} className={inputCls} /></Field>
           </Section>
         </div>
       </div>
-      <FormFooter state={state} viewHref={product ? `/carrocerias/${product.slug}` : undefined} />
+      <FormFooter state={state} backHref="/admin/catalogo" backLabel="Volver al catálogo" viewHref={product ? `/carrocerias/${product.slug}` : undefined} />
     </form>
   );
 }
@@ -155,7 +138,7 @@ export function TrabajoForm({ trabajo }: { trabajo?: Trabajo | null }) {
       {trabajo && <input type="hidden" name="id" value={trabajo.id} />}
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
-          <Section title="Fotos de la entrega">
+          <Section title="Fotos de la entrega" help="Subí fotos desde la compu o el celular (podés arrastrarlas). Con las flechas las ordenás; la primera es la que se ve en la tarjeta. Con la mira (⌖) elegís qué parte de la foto nunca se corta.">
             <ImageUploader
               name="images"
               folder="trabajos"
@@ -180,12 +163,12 @@ export function TrabajoForm({ trabajo }: { trabajo?: Trabajo | null }) {
         </div>
         <div className="space-y-6">
           <Section title="Publicación">
-            <Toggle name="published" defaultChecked={trabajo?.published ?? true} label="Publicado" />
-            <Field label="Orden"><input name="sort" type="number" defaultValue={trabajo?.sort ?? 0} className={inputCls} /></Field>
+            <Toggle name="published" defaultChecked={trabajo?.published ?? true} label="Publicado" help="Apagalo para esconder el trabajo sin borrarlo." />
+            <Field label="Orden" help="Número para ordenar a mano: 1 va antes que 2. Si todos tienen 0, se ordenan por fecha (los más nuevos primero)."><input name="sort" type="number" defaultValue={trabajo?.sort ?? 0} className={inputCls} /></Field>
           </Section>
         </div>
       </div>
-      <FormFooter state={state} viewHref={trabajo ? "/trabajos" : undefined} />
+      <FormFooter state={state} backHref="/admin/trabajos" backLabel="Volver a trabajos" viewHref={trabajo ? "/trabajos" : undefined} />
     </form>
   );
 }
@@ -196,7 +179,7 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
   const s = settings;
   return (
     <form action={action} className="space-y-6">
-      <Section title="Logo" description="Se usa en el menú, el pie de página y la apertura. Si no subís nada, queda el logo oficial en vectores.">
+      <Section title="Logo" description="Se usa en el menú, el pie de página y la apertura. Si no subís nada, queda el logo oficial en vectores." help="No hace falta tocarlo: la web ya tiene el logo oficial. Subí uno solo si cambian la marca. Tiene que ser PNG o SVG con fondo transparente y letras claras.">
         <div className="grid items-start gap-6 sm:grid-cols-[1fr_1fr]">
           <ImageUploader
             name="logo"
@@ -217,9 +200,45 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
           </div>
         </div>
       </Section>
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Section title="Portada" description="Carrusel de fotos de fondo y textos principales del inicio.">
-          <Field label="Fotos de portada (máx. 10)" hint="La primera es la que aparece siempre al entrar: poné un furgón térmico. Después pasan solas las que haya cargadas.">
+      <Section
+        title="Portada"
+        description="Las fotos de fondo del inicio y sus textos. Pasan solas, una detrás de otra."
+        help={
+          <>
+            Arriba a la izquierda están los <b>textos generales</b>: se usan en todas las fotos. Si querés que una foto diga otra cosa, activá
+            “Textos propios” en esa foto y escribilos ahí mismo. La primera foto es la que se ve siempre al entrar.
+          </>
+        }
+      >
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+          <div className="space-y-5">
+            <p className="text-sm font-bold">Textos generales</p>
+            <Field label="Título grande" hint="Cada renglón en una línea nueva." help="Es el título enorme de la portada. Mejor 2 o 3 renglones cortos, por ejemplo: Carrocerías / hechas para / trabajar.">
+              <textarea name="hero_title" rows={3} defaultValue={s?.hero_title ?? "Carrocerías\nhechas para\ntrabajar."} className={inputCls + " text-lg font-semibold"} />
+            </Field>
+            <Field label="Etiqueta (chica, arriba)" help="Texto chico en amarillo arriba del título. Ideal para decir qué hacen y dónde.">
+              <input name="hero_kicker" defaultValue={s?.hero_kicker ?? ""} className={inputCls} />
+            </Field>
+            <Field label="Bajada" help="Una o dos frases debajo del título, al lado del botón “Pedir presupuesto”.">
+              <textarea name="hero_subtitle" rows={3} defaultValue={s?.hero_subtitle ?? ""} className={inputCls} />
+            </Field>
+            <Field label="Cambia de foto cada" help="Cuánto tiempo se queda cada foto antes de pasar a la siguiente.">
+              <select name="hero_interval" defaultValue={String(s?.hero_interval ?? 7)} className={inputCls}>
+                {[5, 6, 7, 8, 10, 12, 15].map((n) => (
+                  <option key={n} value={n}>
+                    {n} segundos
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <div>
+            <p className="mb-4 flex items-center gap-2 text-sm font-bold">
+              Fotos (máx. 10)
+              <Help>
+                Ordenalas con las flechas: la primera sale siempre primero (ideal un furgón térmico). Con la mira (⌖) elegís qué parte no se corta en el celular.
+              </Help>
+            </p>
             <ImageUploader
               name="hero_images"
               folder="sitio"
@@ -234,33 +253,21 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
                 { label: "Celular", aspect: "4/3" },
               ]}
             />
-          </Field>
-          <Field label="Título grande general" hint="Escribí cada renglón en una línea nueva. Se usa en las fotos que no tienen texto propio.">
-            <textarea name="hero_title" rows={3} defaultValue={s?.hero_title ?? "Carrocerías\nhechas para\ntrabajar."} className={inputCls + " text-lg font-semibold"} />
-          </Field>
-          <Field label="Texto superior (chico)"><input name="hero_kicker" defaultValue={s?.hero_kicker ?? ""} className={inputCls} /></Field>
-          <Field label="Bajada"><textarea name="hero_subtitle" rows={3} defaultValue={s?.hero_subtitle ?? ""} className={inputCls} /></Field>
-          <Field label="Cambia de foto cada" hint="Cada foto puede tener sus propios textos (botón “T” en cada foto). Si no, usa el título, la etiqueta y la bajada de arriba.">
-            <select name="hero_interval" defaultValue={String(s?.hero_interval ?? 7)} className={inputCls}>
-              {[5, 6, 7, 8, 10, 12, 15].map((n) => (
-                <option key={n} value={n}>
-                  {n} segundos
-                </option>
-              ))}
-            </select>
-          </Field>
-        </Section>
+          </div>
+        </div>
+      </Section>
+      <div className="grid gap-6 xl:grid-cols-2">
         <div className="space-y-6">
           <Section title="Contacto">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Teléfono"><input name="phone" defaultValue={s?.phone ?? ""} className={inputCls} /></Field>
-              <Field label="WhatsApp" hint="Con 549 + característica. Ej: 5493434157700"><input name="whatsapp" defaultValue={s?.whatsapp ?? ""} className={inputCls} /></Field>
+              <Field label="WhatsApp" hint="Con 549 + característica. Ej: 5493434157700" help="Es el número de todos los botones verdes de WhatsApp. Sin espacios, sin + y sin el 15: 549 + característica sin 0 + número."><input name="whatsapp" defaultValue={s?.whatsapp ?? ""} className={inputCls} /></Field>
             </div>
             <Field label="Email"><input name="email" type="email" defaultValue={s?.email ?? ""} className={inputCls} /></Field>
-            <Field label="Email que recibe las consultas" hint="Avisos del formulario de contacto. Podés poner varios separados por coma.">
+            <Field label="Email que recibe las consultas" hint="Avisos del formulario de contacto. Podés poner varios separados por coma." help="Cada vez que alguien manda una consulta desde la web, llega un mail a esta dirección con los datos y un botón para responder por WhatsApp. También queda guardada en “Consultas”.">
               <input name="notify_email" type="text" inputMode="email" placeholder="ventas@gmail.com" defaultValue={s?.notify_email ?? ""} className={inputCls} />
             </Field>
-            <Field label="Email que recibe las postulaciones (CV)" hint="Avisos de “Trabajá con nosotros”. Si lo dejás vacío, van al email de consultas.">
+            <Field label="Email que recibe las postulaciones (CV)" hint="Avisos de “Trabajá con nosotros”. Si lo dejás vacío, van al email de consultas." help="Llega un mail con los datos de la persona y el CV adjunto. También queda en “Postulaciones”.">
               <input name="jobs_email" type="text" inputMode="email" placeholder="rrhh@gmail.com" defaultValue={s?.jobs_email ?? ""} className={inputCls} />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -268,7 +275,7 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
               <Field label="Ciudad"><input name="city" defaultValue={s?.city ?? ""} className={inputCls} /></Field>
             </div>
             <Field label="Horario"><input name="hours" defaultValue={s?.hours ?? ""} className={inputCls} /></Field>
-            <Field label="Búsqueda para el mapa" hint="Como lo escribirías en Google Maps."><input name="maps_query" defaultValue={s?.maps_query ?? ""} className={inputCls} /></Field>
+            <Field label="Búsqueda para el mapa" hint="Como lo escribirías en Google Maps." help="Lo que pongas acá es lo que busca el mapa de la sección Contacto. Probalo en Google Maps: si ahí encuentra la fábrica, en la web también."><input name="maps_query" defaultValue={s?.maps_query ?? ""} className={inputCls} /></Field>
           </Section>
           <Section title="Redes y empresa">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -284,11 +291,12 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
       <Section
         title="Formulario de consulta"
         description="Opciones de “Qué necesitás” que eligen los clientes al escribirte. Podés cambiarles el texto, borrarlas, agregar nuevas y ordenarlas."
+        help="Es la lista desplegable del formulario de consulta. Lo que el cliente elige te llega en el mail, así sabés enseguida qué busca."
       >
         <OptionsEditor name="contact_options" initial={s?.contact_options ?? []} />
       </Section>
       <div className="grid gap-6 xl:grid-cols-2">
-        <Section title="“Una empresa familiar”" description="Fotos de la sección Nosotros. Si cargás varias, pasan solas (hasta 10).">
+        <Section title="“Una empresa familiar”" description="Fotos de la sección Nosotros. Si cargás varias, pasan solas (hasta 10)." help="Fotos del taller, la familia o la fábrica. Si hay más de una, van cambiando solas. Con la mira (⌖) elegís qué parte no se corta.">
           <ImageUploader
             name="about_images"
             folder="sitio"
@@ -303,11 +311,11 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
             ]}
           />
         </Section>
-        <Section title="Nuestro equipo" description="Tarjetas con foto, nombre y puesto de la gente que trabaja en Graas. Cargá las que quieras.">
+        <Section title="Nuestro equipo" description="Tarjetas con foto, nombre y puesto de la gente que trabaja en Graas. Cargá las que quieras." help="Tocá “Agregar persona”, poné nombre, puesto y una foto vertical. Si no cargás ninguna, la sección no aparece en la web.">
           <TeamEditor name="team" initial={s?.team ?? []} />
         </Section>
       </div>
-      <FormFooter state={state} viewHref="/" />
+      <FormFooter state={state} backHref="/admin" backLabel="Volver al inicio del panel" viewHref="/" />
     </form>
   );
 }

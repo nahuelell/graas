@@ -143,7 +143,7 @@ export async function saveUsado(_prev: FormState, f: FormData): Promise<FormStat
   };
   const res = await upsert("usados", id, payload);
   if (res.error) return { ok: false, message: res.error };
-  if (!id) redirect(`${TABLE_PATH.usados}?ok=1`);
+  if (!id || f.get("_exit")) redirect(`${TABLE_PATH.usados}?ok=1`);
   return { ok: true, message: "Cambios guardados. Ya se ven en la web." };
 }
 
@@ -169,7 +169,7 @@ export async function saveProduct(_prev: FormState, f: FormData): Promise<FormSt
   };
   const res = await upsert("products", id, payload);
   if (res.error) return { ok: false, message: res.error };
-  if (!id) redirect(`${TABLE_PATH.products}?ok=1`);
+  if (!id || f.get("_exit")) redirect(`${TABLE_PATH.products}?ok=1`);
   return { ok: true, message: "Cambios guardados. Ya se ven en la web." };
 }
 
@@ -191,7 +191,7 @@ export async function saveTrabajo(_prev: FormState, f: FormData): Promise<FormSt
   };
   const res = await upsert("trabajos", id, payload);
   if (res.error) return { ok: false, message: res.error };
-  if (!id) redirect(`${TABLE_PATH.trabajos}?ok=1`);
+  if (!id || f.get("_exit")) redirect(`${TABLE_PATH.trabajos}?ok=1`);
   return { ok: true, message: "Cambios guardados. Ya se ven en la web." };
 }
 
@@ -297,6 +297,7 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     const list = missing.map((m) => NAMES[m as keyof typeof NAMES]);
     return { ok: false, message: `Se guardó todo menos ${list.map((x) => x[0]).join(" y ")}: falta correr ${list.map((x) => x[1]).join(" y ")} en Supabase.` };
   }
+  if (f.get("_exit")) redirect("/admin?ok=1");
   return { ok: true, message: "Ajustes guardados. Ya se ven en la web." };
 }
 

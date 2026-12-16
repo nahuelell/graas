@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Crosshair, ImagePlus, LoaderCircle, Ruler, Star, Trash2, Type, Video } from "lucide-react";
-import { CaptionEditor } from "./caption-editor";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Crosshair, ImagePlus, LoaderCircle, Ruler, Star, Trash2, Video } from "lucide-react";
+import { CaptionFields } from "./caption-editor";
 import { FocusEditor, focusStyle, type Crop } from "./focus-editor";
 import type { MediaAsset } from "@/lib/types";
 import { mediaUrl } from "@/lib/cloudinary";
@@ -104,7 +104,6 @@ export function ImageUploader({
   const [uploading, setUploading] = useState<Uploading[]>([]);
   const [drag, setDrag] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
-  const [captioning, setCaptioning] = useState<number | null>(null);
   const canFocus = fit === "cover" && !accept.startsWith("video");
   const frames: Crop[] = crops?.length ? crops : [{ label: "Así se ve en la web", aspect }];
   const setFocus = (i: number, focus: { x: number; y: number }) => setItems((cur) => cur.map((it, k) => (k === i ? { ...it, focus } : it)));
@@ -169,6 +168,86 @@ export function ImageUploader({
           </p>
         </div>
       )}
+      {captions ? (
+        <div className="space-y-3">
+          {items.map((it, i) => {
+            const own = !!it.caption;
+            return (
+              <div key={it.public_id} className="rounded-2xl border border-line bg-ink p-3 sm:p-4">
+                <div className="flex flex-col gap-4 sm:flex-row">
+                  <div className="relative w-full shrink-0 overflow-hidden rounded-xl bg-[#0d0d0f] sm:w-56" style={{ aspectRatio: aspect }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={mediaUrl(it, 600)} alt="" className="h-full w-full object-cover" style={focusStyle(it.focus)} />
+                    <span className="absolute left-2 top-2 rounded-full bg-[#0d0d0f]/80 px-2 py-0.5 text-[0.65rem] font-bold text-[#fff]">
+                      {i === 0 ? "1 · Sale primero" : `Foto ${i + 1}`}
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
+                        <input
+                          type="checkbox"
+                          checked={own}
+                          onChange={(e) =>
+                            setItems((cur) =>
+                              cur.map((x, k) => (k === i ? (e.target.checked ? { ...x, caption: x.caption ?? {} } : { ...x, caption: undefined }) : x)),
+                            )
+                          }
+                          className="peer sr-only"
+                        />
+                        <span className="relative h-5 w-9 shrink-0 rounded-full bg-panel-2 transition peer-checked:bg-brand after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-[#fff] after:transition peer-checked:after:translate-x-4" />
+                        {own ? "Textos propios de esta foto" : "Usa los textos generales"}
+                      </label>
+                      <div className="ml-auto flex gap-1">
+                        <RowBtn label="Subir" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="size-4" /></RowBtn>
+                        <RowBtn label="Bajar" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ArrowDown className="size-4" /></RowBtn>
+                        <RowBtn label="Encuadrar: elegir qué parte no se corta" onClick={() => setEditing(i)}><Crosshair className="size-4" /></RowBtn>
+                        <RowBtn label="Quitar foto" danger onClick={() => remove(i)}><Trash2 className="size-4" /></RowBtn>
+                      </div>
+                    </div>
+                    {own ? (
+                      <div className="mt-3">
+                        <CaptionFields value={it.caption ?? {}} onChange={(caption) => setItems((cur) => cur.map((x, k) => (k === i ? { ...x, caption } : x)))} />
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-xs text-dim">Muestra el título, la etiqueta y la bajada generales de la portada. Activá el interruptor si querés un texto distinto para esta foto.</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {uploading.map((u) => (
+            <div key={u.key} className="flex items-center gap-3 rounded-2xl border border-line bg-ink p-4 text-sm">
+              {u.error ? (
+                <span className="text-red-300">{u.name}: {u.error}</span>
+              ) : (
+                <>
+                  <LoaderCircle className="size-5 animate-spin text-brand" />
+                  <span className="flex-1 truncate text-muted">Subiendo {u.name}</span>
+                  <span className="font-bold tabular-nums">{Math.round(u.progress * 100)}%</span>
+                </>
+              )}
+            </div>
+          ))}
+          {items.length < max && (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={(e) => { e.preventDefault(); setDrag(false); handleFiles(e.dataTransfer.files); }}
+              className={cn(
+                "flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-6 text-sm font-semibold transition",
+                drag ? "border-brand bg-brand/10 text-brand" : "border-line text-muted hover:border-brand hover:text-brand",
+              )}
+            >
+              <ImagePlus className="size-5" />
+              {label} <span className="font-normal text-dim">o arrastrá acá · quedan {max - items.length}</span>
+            </button>
+          )}
+        </div>
+      ) : (
       <div
         className={cn(
           "grid gap-3",
@@ -191,19 +270,6 @@ export function ImageUploader({
             {multiple && i === 0 && (
               <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-[0.6rem] font-bold text-on-brand uppercase">Portada</span>
             )}
-            {captions && (
-              <button
-                type="button"
-                onClick={() => setCaptioning(i)}
-                className={cn(
-                  "absolute right-2 top-2 max-w-[70%] truncate rounded-full px-2 py-0.5 text-[0.6rem] font-bold",
-                  it.caption?.title ? "bg-[#0d0d0f]/85 text-[#fff]" : "bg-[#0d0d0f]/60 text-[#fff]/70",
-                )}
-                title="Editar textos de esta foto"
-              >
-                {it.caption?.title ? it.caption.title.split(/\n/)[0] : "Textos generales"}
-              </button>
-            )}
             <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 bg-gradient-to-t from-ink to-transparent p-2 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
               {multiple ? (
                 <div className="flex gap-1">
@@ -213,9 +279,6 @@ export function ImageUploader({
                 </div>
               ) : <span />}
               <div className="flex gap-1">
-                {captions && it.resource_type !== "video" && (
-                  <IconBtn label="Textos de esta foto" onClick={() => setCaptioning(i)}><Type className="size-3.5" /></IconBtn>
-                )}
                 {canFocus && it.resource_type !== "video" && (
                   <IconBtn label="Encuadrar: elegir qué parte no se corta" onClick={() => setEditing(i)}><Crosshair className="size-3.5" /></IconBtn>
                 )}
@@ -258,6 +321,7 @@ export function ImageUploader({
           </button>
         )}
       </div>
+      )}
       <input
         ref={inputRef}
         type="file"
@@ -270,17 +334,6 @@ export function ImageUploader({
         }}
       />
       {error && <p className="mt-3 text-sm text-red-300">{error}</p>}
-      {captioning !== null && items[captioning] && (
-        <CaptionEditor
-          asset={items[captioning]}
-          onClose={() => setCaptioning(null)}
-          onSave={(caption) => {
-            const idx = captioning;
-            setItems((cur) => cur.map((it, k) => (k === idx ? { ...it, caption } : it)));
-            setCaptioning(null);
-          }}
-        />
-      )}
       {editing !== null && items[editing] && (
         <FocusEditor
           asset={items[editing]}
@@ -295,6 +348,24 @@ export function ImageUploader({
       {multiple && items.length > 1 && <p className="mt-3 text-xs text-dim">La primera foto es la portada. Usá las flechas o la estrella para reordenar.</p>}
       {items.length > 0 && <p className="mt-2 text-xs text-dim">Los cambios se aplican al tocar Guardar.</p>}
     </div>
+  );
+}
+
+function RowBtn({ children, label, onClick, danger, disabled }: { children: React.ReactNode; label: string; onClick: () => void; danger?: boolean; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className={cn(
+        "grid size-9 place-items-center rounded-lg border border-line text-muted transition disabled:opacity-30",
+        danger ? "hover:border-red-400 hover:text-red-300" : "hover:border-brand hover:text-brand",
+      )}
+    >
+      {children}
+    </button>
   );
 }
 
