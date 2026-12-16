@@ -3,15 +3,28 @@ import { ApplicationActions } from "@/components/admin/application-actions";
 import { PageTitle } from "@/components/admin/ui";
 import { WhatsAppIcon } from "@/components/site/icons";
 import { adminApplications } from "@/lib/admin-data";
+import { serviceKeyStatus } from "@/lib/supabase/service";
 import { cn, formatDate, whatsappLink } from "@/lib/utils";
 
 const size = (n: number | null) => (n ? (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`) : "");
 
 export default async function PostulacionesPage() {
   const apps = await adminApplications();
+  const key = serviceKeyStatus();
   return (
     <>
       <PageTitle title="Postulaciones" description="CVs que llegan desde “Trabajá con nosotros”. Los archivos son privados: solo se ven desde acá." />
+      {key !== "ok" && (
+        <div className="card mb-5 border-brand/50 p-5 text-sm">
+          <p className="font-bold text-brand">Los CV no se están adjuntando al mail</p>
+          <p className="mt-1 text-muted">
+            {key === "wrong"
+              ? "En Vercel, la variable SUPABASE_SERVICE_ROLE_KEY tiene la clave pública. Tiene que ser la “Secret key” (empieza con sb_secret_)."
+              : "Falta cargar en Vercel la variable SUPABASE_SERVICE_ROLE_KEY con la “Secret key” de Supabase (empieza con sb_secret_)."}{" "}
+            Supabase → Project Settings → API Keys → Secret keys → copiar. Después, en Vercel: Settings → Environment Variables → agregarla → Redeploy. Mientras tanto, los CV se descargan desde acá.
+          </p>
+        </div>
+      )}
       {apps.length ? (
         <ul className="space-y-3">
           {apps.map((a) => (

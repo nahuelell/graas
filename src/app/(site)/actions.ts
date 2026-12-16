@@ -4,7 +4,7 @@ import { config, isSupabaseConfigured } from "@/lib/config";
 import { getSettings } from "@/lib/data";
 import { emailTemplate, sendEmail } from "@/lib/email";
 import { createPublicClient } from "@/lib/supabase/public";
-import { createServiceClient } from "@/lib/supabase/service";
+import { createServiceClient, serviceKeyStatus } from "@/lib/supabase/service";
 import { whatsappLink } from "@/lib/utils";
 import { checkSubmission, issueToken } from "@/lib/antibot";
 
@@ -136,17 +136,34 @@ export async function sendApplication(_prev: ApplyState, f: FormData): Promise<A
   const settings = await getSettings();
   const jobsTo = settings.jobs_email || settings.notify_email;
   if (jobsTo) {
-    // Adjunta el CV al email (requiere SUPABASE_SERVICE_ROLE_KEY en el servidor).
-    const attachments = [];
+    // Adjunta el CV al email y suma un link de descarga (requiere la clave secreta de Supabase en Vercel).
+    const attachments: { filename: string; content: Buffer; contentType: string }[] = [];
+    let downloadUrl = "";
+    let problem = "";
+    const keyStatus = serviceKeyStatus();
     const service = createServiceClient();
-    if (service) {
-      const { data: blob } = await service.storage.from("cvs").download(cvPath);
-      if (blob) {
+    if (!service) {
+      problem =
+        keyStatus === "wrong"
+          ? "No se pudo adjuntar el CV: en Vercel, SUPABASE_SERVICE_ROLE_KEY tiene la clave pública. Tiene que ser la “Secret key” (sb_secret_…)."
+          : "No se pudo adjuntar el CV: falta cargar SUPABASE_SERVICE_ROLE_KEY (la “Secret key” de Supabase) en Vercel.";
+    } else {
+      try {
+        const { data: blob, error: dlError } = await service.storage.from("cvs").download(cvPath);
+        if (dlError || !blob) throw dlError ?? new Error("archivo vacío");
         const ext = cvPath.split(".").pop();
         const safe = (cvName || `CV ${name}.${ext}`).replace(/[^\w.\- áéíóúñÁÉÍÓÚÑ]/g, "_");
         attachments.push({ filename: safe, content: Buffer.from(await blob.arrayBuffer()), contentType: cvType });
+      } catch (e) {
+        console.error("[postulación] no se pudo descargar el CV para adjuntarlo:", e);
+        problem = "No se pudo adjuntar el CV al correo. Descargalo con el botón o desde el panel.";
       }
+      // Link de descarga directo, válido 7 días (por si el adjunto no se ve o se reenvía el mail).
+      const { data: signed } = await service.storage.from("cvs").createSignedUrl(cvPath, 60 * 60 * 24 * 7, { download: cvName || true });
+      downloadUrl = signed?.signedUrl ?? "";
     }
+    if (problem) console.error("[postulación]", problem);
+
     await sendEmail({
       to: jobsTo,
       replyTo: email || null,
@@ -158,9 +175,10 @@ export async function sendApplication(_prev: ApplyState, f: FormData): Promise<A
         message,
         buttons: [
           ...(phone ? [{ label: "Responder por WhatsApp", href: waReply(phone, `Hola ${name}, te escribimos de Carrocerías Graas por tu postulación.`), tone: "green" as const }] : []),
-          { label: attachments.length ? "Ver en el panel" : "Ver postulación y CV", href: `${config.siteUrl}/admin/postulaciones`, tone: "dark" as const },
+          ...(downloadUrl ? [{ label: "Descargar CV", href: downloadUrl, tone: "dark" as const }] : []),
+          { label: "Ver en el panel", href: `${config.siteUrl}/admin/postulaciones`, tone: "dark" as const },
         ],
-        note: attachments.length ? "El CV va adjunto a este correo." : "El CV se puede ver y descargar desde el panel.",
+        note: problem || "El CV va adjunto a este correo (abajo de todo). El botón “Descargar CV” funciona durante 7 días.",
       }),
     });
   }

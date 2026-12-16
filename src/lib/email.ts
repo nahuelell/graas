@@ -1,3 +1,4 @@
+import { config } from "./config";
 import "server-only";
 
 import nodemailer from "nodemailer";
@@ -107,7 +108,7 @@ export function emailTemplate({
   return `<!doctype html><html><body style="margin:0;background:#f3f4f4;font-family:Arial,Helvetica,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
 <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden">
-<tr><td style="background:#0d0d0f;padding:20px 28px;border-left:6px solid #ffc21a"><span style="color:#ffffff;font-size:20px;font-weight:800;letter-spacing:1px">GRAAS</span><br><span style="color:#ffc21a;font-size:11px;letter-spacing:3px">CARROCERÍAS</span></td></tr>
+<tr><td style="background:#0d0d0f;padding:22px 28px;border-bottom:4px solid #ffc21a"><a href="${config.siteUrl}" style="text-decoration:none"><img src="${config.siteUrl}/brand/logo-email.png" width="200" height="70" alt="GRAAS CARROCERÍAS" style="display:block;border:0;width:200px;height:70px;color:#ffc21a;font-size:18px;font-weight:700"></a></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 16px;font-size:20px;color:#111113">${esc(title)}</h1>
 <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid #e5e5e5">${tr}</table>
