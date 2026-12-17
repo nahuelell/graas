@@ -95,6 +95,10 @@ export type Settings = {
   hero_title: string | null;
   /** Segundos entre foto y foto en la portada. */
   hero_interval: number;
+  /** Página /carrocerias-termicas: título (un renglón por línea), texto de presentación y foto principal. */
+  thermal_title: string | null;
+  thermal_intro: string | null;
+  thermal_image: MediaAsset | null;
   hero_images: MediaAsset[];
   about: string | null;
   notify_email: string | null;

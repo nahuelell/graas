@@ -289,6 +289,54 @@ export function SettingsForm({ settings }: { settings: Settings | null }) {
         </div>
       </div>
       <Section
+        title="Página de carrocerías térmicas"
+        description="Lo primero que se ve en graas.com.ar/carrocerias-termicas: el título grande, el texto de presentación y la foto principal."
+        help={
+          <>
+            Esta es la página más importante para aparecer en Google cuando buscan “carrocería térmica”. Conviene que el texto diga qué hacen, dónde
+            (Crespo, Entre Ríos) y para qué rubros. Las páginas por ciudad (Paraná, Santa Fe…) arman sus textos solas.
+          </>
+        }
+      >
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-5">
+            <Field label="Título grande" hint="Cada renglón en una línea nueva." help="Recomendado: dejar “Carrocerías térmicas” en el primer renglón, así Google entiende de qué es la página.">
+              <textarea name="thermal_title" rows={2} defaultValue={s?.thermal_title ?? "Carrocerías térmicas\nen Entre Ríos"} className={inputCls + " text-lg font-semibold"} />
+            </Field>
+            <Field label="Texto de presentación" help="Dos o tres frases. Nombrá “Crespo” y “Entre Ríos” y los rubros (lácteos, carnes, reparto refrigerado): ayuda a aparecer en Google.">
+              <textarea
+                name="thermal_intro"
+                rows={5}
+                defaultValue={
+                  s?.thermal_intro ??
+                  "Fabricamos carrocerías térmicas e isotérmicas a medida en Crespo, Entre Ríos, desde 1980. Para lácteos, carnes, alimentos y reparto refrigerado, con certificado para homologar y listas para el equipo de frío."
+                }
+                className={inputCls}
+              />
+            </Field>
+          </div>
+          <div>
+            <p className="mb-4 flex items-center gap-2 text-sm font-bold">
+              Foto principal
+              <Help>Si no subís ninguna, usa la primera foto del primer modelo térmico del catálogo.</Help>
+            </p>
+            <ImageUploader
+              name="thermal_image"
+              folder="sitio"
+              multiple={false}
+              label="Subir foto"
+              initial={s?.thermal_image ? [s.thermal_image] : []}
+              aspect="2/1"
+              guide={{ where: "foto grande debajo del título de la página de térmicos: 2:1 en computadora, 4:3 en el celular.", size: "1920 × 960 px o más, horizontal." }}
+              crops={[
+                { label: "Computadora (2:1)", aspect: "2/1" },
+                { label: "Celular (4:3)", aspect: "4/3" },
+              ]}
+            />
+          </div>
+        </div>
+      </Section>
+      <Section
         title="Formulario de consulta"
         description="Opciones de “Qué necesitás” que eligen los clientes al escribirte. Podés cambiarles el texto, borrarlas, agregar nuevas y ordenarlas."
         help="Es la lista desplegable del formulario de consulta. Lo que el cliente elige te llega en el mail, así sabés enseguida qué busca."

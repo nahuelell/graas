@@ -257,6 +257,9 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     hero_kicker: strOrNull(f, "hero_kicker"),
     hero_subtitle: strOrNull(f, "hero_subtitle"),
     hero_interval: Math.min(20, Math.max(4, Number(f.get("hero_interval")) || 7)),
+    thermal_title: strOrNull(f, "thermal_title"),
+    thermal_intro: strOrNull(f, "thermal_intro"),
+    thermal_image: cleanMedia(json<MediaAsset[]>(f, "thermal_image", []))[0] ?? null,
     about: strOrNull(f, "about"),
     notify_email: strOrNull(f, "notify_email"),
     jobs_email: strOrNull(f, "jobs_email"),
@@ -269,7 +272,7 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
   let { error } = await supabase.from("settings").upsert(payload);
   // Columnas nuevas que pueden faltar si no se corrieron los SQL 004 / 005: guardamos el resto igual.
   const missing: string[] = [];
-  for (const col of ["logo", "contact_options", "hero_interval"] as const) {
+  for (const col of ["logo", "contact_options", "hero_interval", "thermal_title", "thermal_intro", "thermal_image"] as const) {
     if (error && new RegExp(col).test(error.message)) {
       missing.push(col);
       delete (payload as Record<string, unknown>)[col];
@@ -286,14 +289,21 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
         ...((before?.about_images as MediaAsset[]) ?? []),
         ...teamPhotos(before?.team as TeamMember[]),
         ...(before?.logo ? [before.logo as MediaAsset] : []),
+        ...(before?.thermal_image ? [before.thermal_image as MediaAsset] : []),
       ],
-      [...heroImages, ...aboutImages, ...teamPhotos(team), ...(logo && !logoMissing ? [logo] : [])],
+      [
+        ...heroImages,
+        ...aboutImages,
+        ...teamPhotos(team),
+        ...(logo && !logoMissing ? [logo] : []),
+        ...((payload as Record<string, unknown>).thermal_image ? [(payload as Record<string, unknown>).thermal_image as MediaAsset] : []),
+      ],
     ),
   );
   updateTag(TAGS.settings);
   if (missing.length) {
-    const NAMES = { logo: ["el logo", "004-logo.sql"], contact_options: ["las opciones del formulario", "005-opciones-consulta.sql"], hero_interval: ["el tiempo entre fotos", "006-portada-textos.sql"] } as const;
-    const list = missing.map((m) => NAMES[m as keyof typeof NAMES]);
+    const NAMES = { logo: ["el logo", "004-logo.sql"], contact_options: ["las opciones del formulario", "005-opciones-consulta.sql"], hero_interval: ["el tiempo entre fotos", "006-portada-textos.sql"], thermal_title: ["la página de térmicos", "007-pagina-termicos.sql"], thermal_intro: ["la página de térmicos", "007-pagina-termicos.sql"], thermal_image: ["la página de térmicos", "007-pagina-termicos.sql"] } as const;
+    const list = [...new Map(missing.map((m) => NAMES[m as keyof typeof NAMES]).map((x) => [x[1], x])).values()];
     return { ok: false, message: `Se guardó todo menos ${list.map((x) => x[0]).join(" y ")}: falta correr ${list.map((x) => x[1]).join(" y ")} en Supabase.` };
   }
   if (f.get("_exit")) redirect("/admin?ok=1");

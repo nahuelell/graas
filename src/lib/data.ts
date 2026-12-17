@@ -28,6 +28,7 @@ export async function getSettings(): Promise<Settings> {
   if (!Array.isArray(merged.about_images) || merged.about_images.length === 0) merged.about_images = demoSettings.about_images;
   if (!Array.isArray(merged.team)) merged.team = [];
   if (!merged.logo?.url) merged.logo = null;
+  if (!merged.thermal_image?.url) merged.thermal_image = null;
   merged.hero_interval = Math.min(20, Math.max(4, Number(merged.hero_interval) || 7));
   if (!Array.isArray(merged.contact_options) || merged.contact_options.filter(Boolean).length === 0) merged.contact_options = DEFAULT_CONTACT_OPTIONS;
   return merged;

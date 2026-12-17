@@ -56,6 +56,9 @@ export const demoSettings: Settings = {
   team: [],
   logo: null,
   hero_interval: 7,
+  thermal_title: null,
+  thermal_intro: null,
+  thermal_image: null,
   contact_options: DEFAULT_CONTACT_OPTIONS,
   updated_at: now,
 };

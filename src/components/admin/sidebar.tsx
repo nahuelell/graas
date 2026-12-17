@@ -68,9 +68,6 @@ export function Sidebar() {
               <LogOut className="size-4" /> Cerrar sesión
             </button>
           </form>
-          <p className="px-4 pt-3 text-[0.65rem] text-dim">
-            Desarrollado por <a href="https://www.lelldigital.com" target="_blank" rel="noopener" className="hover:text-white">Lell Digital</a>
-          </p>
         </div>
       </div>
     </aside>

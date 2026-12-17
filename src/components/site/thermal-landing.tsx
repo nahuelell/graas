@@ -45,7 +45,10 @@ export function ThermalLanding({
   products: Product[];
 }) {
   const thermal = products.filter((p) => p.category === "termicas");
-  const cover: MediaAsset | null = thermal.find((p) => p.images.length)?.images[0] ?? settings.hero_images[0] ?? null;
+  const cover: MediaAsset | null = settings.thermal_image ?? thermal.find((p) => p.images.length)?.images[0] ?? settings.hero_images[0] ?? null;
+  // Textos de la página principal de térmicos: se editan en el panel (Ajustes → Página de térmicos).
+  const mainTitle = (settings.thermal_title || "Carrocerías térmicas\nen Entre Ríos").split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const mainIntro = settings.thermal_intro || "Fabricamos carrocerías térmicas e isotérmicas a medida en Crespo, Entre Ríos, desde 1980. Para lácteos, carnes, alimentos y reparto refrigerado, con certificado para homologar y listas para el equipo de frío.";
   const lugar = zona ? ` en ${zona.ciudad}` : " en Entre Ríos";
   const wa = whatsappLink(settings.whatsapp, `Hola Graas, quiero cotizar una carrocería térmica${zona ? ` (soy de ${zona.ciudad})` : ""}.`);
   const path = zona ? `/carrocerias-termicas/${zona.slug}` : "/carrocerias-termicas";
@@ -97,14 +100,14 @@ export function ThermalLanding({
             </nav>
           )}
           <h1 className="h-display text-4xl sm:text-6xl lg:text-[4.4rem]">
-            <RevealLines lines={zona ? ["Carrocerías térmicas", `en ${zona.ciudad}`] : ["Carrocerías térmicas", "en Entre Ríos"]} />
+            <RevealLines lines={zona ? ["Carrocerías térmicas", `en ${zona.ciudad}`] : mainTitle} />
           </h1>
           <div className="mt-8 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
             <Reveal delay={0.2}>
               <p className="max-w-2xl text-lg leading-relaxed text-white/80">
                 {zona
                   ? zona.perfil
-                  : "Fabricamos carrocerías térmicas e isotérmicas a medida en Crespo, Entre Ríos, desde 1980. Para lácteos, carnes, alimentos y reparto refrigerado, con certificado para homologar y listas para el equipo de frío."}
+                  : mainIntro}
               </p>
               {zona && (
                 <p className="mt-4 max-w-2xl leading-relaxed text-steel">

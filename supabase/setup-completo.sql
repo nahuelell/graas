@@ -354,6 +354,15 @@ alter table public.settings add column if not exists contact_options jsonb; -- [
 alter table public.settings add column if not exists hero_interval int default 7;
 
 -- ============================================================================
+--  Página /carrocerias-termicas editable (Ajustes → Página de carrocerías térmicas):
+--  título, texto de presentación y foto principal.
+--  Corré este archivo en Supabase → SQL Editor. Se puede repetir sin problema.
+-- ============================================================================
+alter table public.settings add column if not exists thermal_title text;
+alter table public.settings add column if not exists thermal_intro text;
+alter table public.settings add column if not exists thermal_image jsonb;
+
+-- ============================================================================
 --  ÚLTIMO PASO: dar permisos de administrador
 --  1) Supabase → Authentication → Users → Add user → Create new user
 --       Email:    graascarrocerias@graas.com.ar
