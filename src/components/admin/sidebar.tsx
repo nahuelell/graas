@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { usePathname } from "next/navigation";
-import { Briefcase, Hammer, Inbox, LayoutDashboard, LogOut, Package, Settings, Truck, ExternalLink } from "lucide-react";
+import { Briefcase, Hammer, Inbox, LayoutDashboard, LogOut, Package, Settings, Snowflake, Truck, ExternalLink } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/usados", label: "Usados", icon: Truck },
   { href: "/admin/trabajos", label: "Trabajos entregados", icon: Hammer },
   { href: "/admin/catalogo", label: "Catálogo", icon: Package },
+  { href: "/admin/termicos", label: "Térmicos", icon: Snowflake },
   { href: "/admin/consultas", label: "Consultas", icon: Inbox },
   { href: "/admin/postulaciones", label: "Postulaciones", icon: Briefcase },
   { href: "/admin/ajustes", label: "Ajustes del sitio", icon: Settings },

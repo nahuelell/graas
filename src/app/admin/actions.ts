@@ -7,7 +7,7 @@ import { destroyAssets } from "@/lib/cloudinary-server";
 import { isSupabaseConfigured } from "@/lib/config";
 import { TAGS } from "@/lib/data";
 import { createSessionClient } from "@/lib/supabase/server";
-import type { MediaAsset, Spec, TeamMember } from "@/lib/types";
+import type { FaqItem, GuideItem, TextItem, ThermalPage, MediaAsset, Spec, TeamMember } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
 export type FormState = { ok: boolean; message: string } | null;
@@ -257,9 +257,6 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
     hero_kicker: strOrNull(f, "hero_kicker"),
     hero_subtitle: strOrNull(f, "hero_subtitle"),
     hero_interval: Math.min(20, Math.max(4, Number(f.get("hero_interval")) || 7)),
-    thermal_title: strOrNull(f, "thermal_title"),
-    thermal_intro: strOrNull(f, "thermal_intro"),
-    thermal_image: cleanMedia(json<MediaAsset[]>(f, "thermal_image", []))[0] ?? null,
     about: strOrNull(f, "about"),
     notify_email: strOrNull(f, "notify_email"),
     jobs_email: strOrNull(f, "jobs_email"),
@@ -272,7 +269,7 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
   let { error } = await supabase.from("settings").upsert(payload);
   // Columnas nuevas que pueden faltar si no se corrieron los SQL 004 / 005: guardamos el resto igual.
   const missing: string[] = [];
-  for (const col of ["logo", "contact_options", "hero_interval", "thermal_title", "thermal_intro", "thermal_image"] as const) {
+  for (const col of ["logo", "contact_options", "hero_interval"] as const) {
     if (error && new RegExp(col).test(error.message)) {
       missing.push(col);
       delete (payload as Record<string, unknown>)[col];
@@ -289,20 +286,18 @@ export async function saveSettings(_prev: FormState, f: FormData): Promise<FormS
         ...((before?.about_images as MediaAsset[]) ?? []),
         ...teamPhotos(before?.team as TeamMember[]),
         ...(before?.logo ? [before.logo as MediaAsset] : []),
-        ...(before?.thermal_image ? [before.thermal_image as MediaAsset] : []),
       ],
       [
         ...heroImages,
         ...aboutImages,
         ...teamPhotos(team),
         ...(logo && !logoMissing ? [logo] : []),
-        ...((payload as Record<string, unknown>).thermal_image ? [(payload as Record<string, unknown>).thermal_image as MediaAsset] : []),
       ],
     ),
   );
   updateTag(TAGS.settings);
   if (missing.length) {
-    const NAMES = { logo: ["el logo", "004-logo.sql"], contact_options: ["las opciones del formulario", "005-opciones-consulta.sql"], hero_interval: ["el tiempo entre fotos", "006-portada-textos.sql"], thermal_title: ["la página de térmicos", "007-pagina-termicos.sql"], thermal_intro: ["la página de térmicos", "007-pagina-termicos.sql"], thermal_image: ["la página de térmicos", "007-pagina-termicos.sql"] } as const;
+    const NAMES = { logo: ["el logo", "004-logo.sql"], contact_options: ["las opciones del formulario", "005-opciones-consulta.sql"], hero_interval: ["el tiempo entre fotos", "006-portada-textos.sql"] } as const;
     const list = [...new Map(missing.map((m) => NAMES[m as keyof typeof NAMES]).map((x) => [x[1], x])).values()];
     return { ok: false, message: `Se guardó todo menos ${list.map((x) => x[0]).join(" y ")}: falta correr ${list.map((x) => x[1]).join(" y ")} en Supabase.` };
   }
@@ -348,4 +343,55 @@ export async function getCvUrl(path: string, download = false) {
   const { data, error } = await supabase.storage.from("cvs").createSignedUrl(path, 120, download ? { download: true } : undefined);
   if (error || !data) return null;
   return data.signedUrl;
+}
+
+// ── Página de carrocerías térmicas ───────────────────────────────────────────
+export async function saveThermalPage(_prev: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  const supabase = await createSessionClient();
+  const { data: before } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
+  const t = (k: string, n = 400) => str(f, k).slice(0, n);
+  const items = <T extends Record<string, string>>(k: string, keys: (keyof T)[], max = 30, len = 2000) =>
+    json<T[]>(f, k, [])
+      .map((it) => Object.fromEntries(keys.map((key) => [key, String(it?.[key] ?? "").trim().slice(0, len)])) as T)
+      .filter((it) => String(it[keys[0]] ?? ""))
+      .slice(0, max);
+  const image = cleanMedia(json<MediaAsset[]>(f, "image", []))[0] ?? null;
+  const page: ThermalPage = {
+    title: t("title", 120),
+    intro: t("intro", 900),
+    image,
+    features_title: t("features_title", 120),
+    features: items<TextItem>("features", ["title", "text"], 20, 400),
+    uses_title: t("uses_title", 120),
+    uses: items<TextItem>("uses", ["title", "text"], 20, 400),
+    models_title: t("models_title", 120),
+    guide_title: t("guide_title", 120),
+    guide: items<GuideItem>("guide", ["h", "p"], 12, 4000),
+    process_title: t("process_title", 120),
+    process: items<TextItem>("process", ["title", "text"], 12, 400),
+    faq_title: t("faq_title", 120),
+    faq: items<FaqItem>("faq", ["q", "a"], 30, 1500),
+    zones_title: t("zones_title", 120),
+    zones_text: t("zones_text", 400),
+    form_title: t("form_title", 120),
+    form_text: t("form_text", 400),
+    cta_title: t("cta_title", 120),
+    cta_text: t("cta_text", 400),
+  };
+  const { error } = await supabase.from("settings").upsert({ id: 1, thermal_page: page });
+  if (error) {
+    if (/thermal_page/.test(error.message)) return { ok: false, message: "Falta correr supabase/008-termicos-panel.sql en Supabase (una sola vez) para poder guardar esta página." };
+    return { ok: false, message: error.message };
+  }
+  // La foto y los textos viejos (de Ajustes) quedan reemplazados por los de acá.
+  const old = [
+    ...((before?.thermal_page as ThermalPage | null)?.image ? [(before!.thermal_page as ThermalPage).image as MediaAsset] : []),
+    ...(before?.thermal_image ? [before.thermal_image as MediaAsset] : []),
+  ];
+  if (before && "thermal_image" in before) await supabase.from("settings").update({ thermal_title: null, thermal_intro: null, thermal_image: null }).eq("id", 1);
+  await destroyAssets(removedAssets(old, image ? [image] : []));
+  updateTag(TAGS.settings);
+  if (f.get("_exit")) redirect("/admin?ok=1");
+  return { ok: true, message: "Página de térmicos guardada. Ya se ve en la web." };
 }

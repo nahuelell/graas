@@ -8,6 +8,7 @@ import { RouteTruck } from "@/components/site/route-truck";
 import { MediaImage } from "@/components/site/media-image";
 import { Reveal, RevealImage, RevealLines } from "@/components/site/reveal";
 import { ThermalSplit } from "@/components/site/thermal-showcase";
+import { thermalContent } from "@/lib/thermal-page";
 import { SERVICES } from "@/lib/catalog";
 import { getProducts, getSettings, getTrabajos, getUsados } from "@/lib/data";
 import { telLink, whatsappLink } from "@/lib/utils";
@@ -75,7 +76,7 @@ export default async function HomePage() {
 
       <RouteTruck />
 
-      <ThermalSplit image={thermalImage} whatsapp={waThermal} />
+      <ThermalSplit image={thermalImage} whatsapp={waThermal} features={thermalContent(settings).features} />
 
       {/* Taller y servicios */}
       <section id="taller" className="py-24 sm:py-32">

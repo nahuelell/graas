@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { TERMICOS_FAQ, TERMICOS_FEATURES, TERMICOS_GUIA, TERMICOS_PROCESO, TERMICOS_USOS } from "@/lib/termicos";
+import { lines, THERMAL_DEFAULTS } from "@/lib/thermal-page";
 import { zonasPorProvincia } from "@/lib/zonas";
-import type { MediaAsset } from "@/lib/types";
+import type { FaqItem, GuideItem, MediaAsset, TextItem } from "@/lib/types";
+import { ZoneTabs } from "./zone-tabs";
 import { SectionHeading } from "./blocks";
 import { MediaImage } from "./media-image";
 import { Reveal, RevealImage, RevealLines } from "./reveal";
 
 /** Bloque del inicio: foto + texto que lleva a /carrocerias-termicas. */
-export function ThermalSplit({ image, whatsapp }: { image: MediaAsset | null; whatsapp: string }) {
+export function ThermalSplit({ image, whatsapp, features = THERMAL_DEFAULTS.features }: { image: MediaAsset | null; whatsapp: string; features?: TextItem[] }) {
   return (
     <section className="bg-surface py-24 sm:py-32">
       <div className="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -27,7 +28,7 @@ export function ThermalSplit({ image, whatsapp }: { image: MediaAsset | null; wh
               Carrocerías isotérmicas para lácteos, carnes, alimentos y reparto refrigerado. Las diseñamos según tu chasis y lo que vas a transportar.
             </p>
             <ul className="mt-8 max-w-md border-t border-rule">
-              {TERMICOS_FEATURES.slice(0, 3).map((f) => (
+              {features.slice(0, 3).map((f) => (
                 <li key={f.title} className="border-b border-rule py-3.5">{f.title}</li>
               ))}
             </ul>
@@ -43,13 +44,13 @@ export function ThermalSplit({ image, whatsapp }: { image: MediaAsset | null; wh
 }
 
 /** Características: lista en dos columnas. */
-export function ThermalFeatures() {
+export function ThermalFeatures({ title = THERMAL_DEFAULTS.features_title, items = THERMAL_DEFAULTS.features }: { title?: string; items?: TextItem[] }) {
   return (
     <section className="py-24 sm:py-28">
       <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-        <SectionHeading title={["Cómo son", "nuestros térmicos"]} />
+        <SectionHeading title={lines(title)} />
         <dl className="grid gap-x-10 sm:grid-cols-2">
-          {TERMICOS_FEATURES.map((f, i) => (
+          {items.map((f, i) => (
             <Reveal key={f.title} delay={(i % 2) * 0.08} className="border-t border-rule py-6">
               <dt className="text-lg font-semibold">{f.title}</dt>
               <dd className="mt-1.5 leading-relaxed text-steel">{f.text}</dd>
@@ -62,13 +63,13 @@ export function ThermalFeatures() {
 }
 
 /** Rubros. */
-export function ThermalUses() {
+export function ThermalUses({ title = THERMAL_DEFAULTS.uses_title, items = THERMAL_DEFAULTS.uses }: { title?: string; items?: TextItem[] }) {
   return (
     <section className="bg-surface py-24 sm:py-28">
       <div className="container-x">
-        <SectionHeading title={["Para cada rubro"]} />
+        <SectionHeading title={lines(title)} />
         <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {TERMICOS_USOS.map((u, i) => (
+          {items.map((u, i) => (
             <Reveal key={u.title} delay={i * 0.06}>
               <h3 className="wide text-xl font-bold">{u.title}</h3>
               <p className="mt-2 leading-relaxed text-steel">{u.text}</p>
@@ -81,13 +82,13 @@ export function ThermalUses() {
 }
 
 /** Proceso de trabajo (es una secuencia, por eso va numerado). */
-export function ThermalProcess() {
+export function ThermalProcess({ title = THERMAL_DEFAULTS.process_title, items = THERMAL_DEFAULTS.process }: { title?: string; items?: TextItem[] }) {
   return (
     <section className="py-24 sm:py-28">
       <div className="container-x">
-        <SectionHeading title={["De tu chasis", "a la ruta"]} />
+        <SectionHeading title={lines(title)} />
         <ol className="mt-12 grid gap-x-8 gap-y-10 border-t border-rule pt-10 md:grid-cols-2 lg:grid-cols-4">
-          {TERMICOS_PROCESO.map((p, i) => (
+          {items.map((p, i) => (
             <Reveal key={p.title} as="li" delay={i * 0.08}>
               <span className="text-sm tabular-nums text-steel">Paso {i + 1}</span>
               <h3 className="mt-2 text-lg font-semibold">{p.title}</h3>
@@ -101,11 +102,11 @@ export function ThermalProcess() {
 }
 
 /** Preguntas frecuentes (también van como datos estructurados para Google). */
-export function ThermalFaq({ items = TERMICOS_FAQ }: { items?: readonly { q: string; a: string }[] }) {
+export function ThermalFaq({ title = THERMAL_DEFAULTS.faq_title, items = THERMAL_DEFAULTS.faq }: { title?: string; items?: readonly FaqItem[] }) {
   return (
     <section className="bg-surface py-24 sm:py-28">
       <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-        <SectionHeading title={["Preguntas", "frecuentes"]} />
+        <SectionHeading title={lines(title)} />
         <div className="border-t border-rule">
           {items.map((f) => (
             <details key={f.q} className="group border-b border-rule">
@@ -116,7 +117,7 @@ export function ThermalFaq({ items = TERMICOS_FAQ }: { items?: readonly { q: str
                   <span className="absolute left-1/2 top-0 h-4 w-[2px] -translate-x-1/2 bg-brand transition-transform duration-300 group-open:scale-y-0" />
                 </span>
               </summary>
-              <p className="max-w-2xl pb-6 leading-relaxed text-steel">{f.a}</p>
+              <p className="max-w-2xl whitespace-pre-line pb-6 leading-relaxed text-steel">{f.a}</p>
             </details>
           ))}
         </div>
@@ -126,16 +127,16 @@ export function ThermalFaq({ items = TERMICOS_FAQ }: { items?: readonly { q: str
 }
 
 /** Cierre con llamado a la acción (banda amarilla, como en la primera versión). */
-export function ThermalCta({ whatsapp }: { whatsapp: string }) {
+export function ThermalCta({ whatsapp, title = THERMAL_DEFAULTS.cta_title, text = THERMAL_DEFAULTS.cta_text }: { whatsapp: string; title?: string; text?: string }) {
   return (
     <section className="bg-brand py-24 text-ink">
       <div className="container-x flex flex-wrap items-end justify-between gap-10">
         <div className="max-w-2xl">
           <h2 className="h-display text-3xl sm:text-5xl">
-            <RevealLines lines={["Contanos qué", "transportás"]} />
+            <RevealLines lines={lines(title)} />
           </h2>
           <Reveal delay={0.15}>
-            <p className="mt-5 max-w-md font-medium text-ink/70">Con la marca y modelo del chasis y las medidas que buscás, te preparamos una propuesta a medida.</p>
+            <p className="mt-5 max-w-md font-medium text-ink/70">{text}</p>
           </Reveal>
         </div>
         <Reveal delay={0.2}>
@@ -147,16 +148,16 @@ export function ThermalCta({ whatsapp }: { whatsapp: string }) {
 }
 
 /** Guía explicativa: qué es, diferencias y cómo elegir (contenido útil para la persona y para Google). */
-export function ThermalGuide() {
+export function ThermalGuide({ title = THERMAL_DEFAULTS.guide_title, items = THERMAL_DEFAULTS.guide }: { title?: string; items?: GuideItem[] }) {
   return (
     <section className="py-24 sm:py-28">
       <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-        <SectionHeading title={["Todo sobre", "carrocerías térmicas"]} />
+        <SectionHeading title={lines(title)} />
         <div className="max-w-[68ch] space-y-12">
-          {TERMICOS_GUIA.map((g) => (
+          {items.map((g) => (
             <Reveal key={g.h} as="article">
               <h2 className="wide text-xl font-bold uppercase sm:text-2xl">{g.h}</h2>
-              {g.p.map((t, i) => (
+              {g.p.split(/\n\s*\n/).filter((t) => t.trim()).map((t, i) => (
                 <p key={i} className="mt-4 leading-relaxed text-white/80">{t}</p>
               ))}
             </Reveal>
@@ -170,35 +171,29 @@ export function ThermalGuide() {
   );
 }
 
-/** Enlaces a las páginas por ciudad, agrupadas por provincia. */
-export function ThermalZones({ current }: { current?: string }) {
+/** Enlaces a las páginas por ciudad: una pestaña por provincia (más compacto que la lista completa). */
+export function ThermalZones({
+  current,
+  title = THERMAL_DEFAULTS.zones_title,
+  text = THERMAL_DEFAULTS.zones_text,
+}: {
+  current?: string;
+  title?: string;
+  text?: string;
+}) {
+  const all = zonasPorProvincia();
+  const initial = all.find((g) => g.zonas.some((z) => z.slug === current))?.provincia;
+  const groups = all.map(({ provincia, zonas }) => ({
+    provincia,
+    zonas: zonas.filter((z) => z.slug !== current).map((z) => ({ slug: z.slug, ciudad: z.ciudad, km: z.km })),
+  }));
   return (
     <section className="bg-surface py-24 sm:py-28">
-      <div className="container-x">
-        <SectionHeading
-          title={["Carrocerías térmicas", "en toda la región"]}
-          text="Fabricamos en Crespo, Entre Ríos, y trabajamos con clientes de toda la provincia y de Santa Fe, Corrientes y Buenos Aires."
-        />
-        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {zonasPorProvincia().map(({ provincia, zonas }) => (
-            <Reveal key={provincia}>
-              <h3 className="label">{provincia}</h3>
-              <ul className="mt-4 space-y-2.5">
-                {zonas
-                  .filter((z) => z.slug !== current)
-                  .map((z) => (
-                    <li key={z.slug}>
-                      <Link href={`/carrocerias-termicas/${z.slug}`} className="group flex items-baseline justify-between gap-3">
-                        <span className="font-medium group-hover:text-brand">Carrocerías térmicas en {z.ciudad}</span>
-                        <span className="shrink-0 text-xs text-steel">{z.km === 0 ? "fábrica" : `${z.km} km`}</span>
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-10 text-sm text-steel">Distancias aproximadas por ruta desde nuestra fábrica en Crespo.</p>
+      <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+        <SectionHeading title={lines(title)} text={text} />
+        <Reveal className="min-w-0">
+          <ZoneTabs groups={groups} initial={initial} />
+        </Reveal>
       </div>
     </section>
   );

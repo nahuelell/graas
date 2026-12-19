@@ -363,6 +363,13 @@ alter table public.settings add column if not exists thermal_intro text;
 alter table public.settings add column if not exists thermal_image jsonb;
 
 -- ============================================================================
+--  Panel → Térmicos: todo el contenido de /carrocerias-termicas
+--  (encabezado, características, rubros, guía, proceso, preguntas, ciudades y cierre).
+--  Corré este archivo en Supabase → SQL Editor. Se puede repetir sin problema.
+-- ============================================================================
+alter table public.settings add column if not exists thermal_page jsonb;
+
+-- ============================================================================
 --  ÚLTIMO PASO: dar permisos de administrador
 --  1) Supabase → Authentication → Users → Add user → Create new user
 --       Email:    graascarrocerias@graas.com.ar

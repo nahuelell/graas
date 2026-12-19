@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { config } from "@/lib/config";
 import { AREAS, breadcrumbJsonLd } from "@/lib/seo";
-import { TERMICOS_FAQ } from "@/lib/termicos";
+import { lines, thermalContent } from "@/lib/thermal-page";
 import type { MediaAsset, Product, Settings } from "@/lib/types";
 import { whatsappLink } from "@/lib/utils";
 import { kmText, type Zona } from "@/lib/zonas";
@@ -45,14 +45,15 @@ export function ThermalLanding({
   products: Product[];
 }) {
   const thermal = products.filter((p) => p.category === "termicas");
-  const cover: MediaAsset | null = settings.thermal_image ?? thermal.find((p) => p.images.length)?.images[0] ?? settings.hero_images[0] ?? null;
-  // Textos de la página principal de térmicos: se editan en el panel (Ajustes → Página de térmicos).
-  const mainTitle = (settings.thermal_title || "Carrocerías térmicas\nen Entre Ríos").split(/\n+/).map((l) => l.trim()).filter(Boolean);
-  const mainIntro = settings.thermal_intro || "Fabricamos carrocerías térmicas e isotérmicas a medida en Crespo, Entre Ríos, desde 1980. Para lácteos, carnes, alimentos y reparto refrigerado, con certificado para homologar y listas para el equipo de frío.";
+  // Todo el contenido se edita en el panel (Térmicos); lo vacío usa los textos de fábrica.
+  const c = thermalContent(settings);
+  const cover: MediaAsset | null = c.image ?? thermal.find((p) => p.images.length)?.images[0] ?? settings.hero_images[0] ?? null;
+  const mainTitle = lines(c.title);
+  const mainIntro = c.intro;
   const lugar = zona ? ` en ${zona.ciudad}` : " en Entre Ríos";
   const wa = whatsappLink(settings.whatsapp, `Hola Graas, quiero cotizar una carrocería térmica${zona ? ` (soy de ${zona.ciudad})` : ""}.`);
   const path = zona ? `/carrocerias-termicas/${zona.slug}` : "/carrocerias-termicas";
-  const faqs: Faq[] = zona ? [...faqZona(zona), ...TERMICOS_FAQ.slice(1, 4)] : [...TERMICOS_FAQ];
+  const faqs: Faq[] = zona ? [...faqZona(zona), ...c.faq.slice(1, 4)] : c.faq;
   const mapsFrom = zona && zona.km > 0
     ? `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${zona.ciudad}, ${zona.provincia}`)}&destination=${encodeURIComponent(settings.maps_query || "Carrocerías Graas, Crespo, Entre Ríos")}`
     : null;
@@ -135,14 +136,14 @@ export function ThermalLanding({
         )}
       </section>
 
-      <ThermalFeatures />
-      {!zona && <ThermalUses />}
+      <ThermalFeatures title={c.features_title} items={c.features} />
+      {!zona && <ThermalUses title={c.uses_title} items={c.uses} />}
 
       {thermal.length > 0 && (
         <section className="py-24 sm:py-28">
           <div className="container-x">
             <h2 className="h-display text-3xl sm:text-4xl">
-              <RevealLines lines={["Modelos de", "carrocerías térmicas"]} />
+              <RevealLines lines={lines(c.models_title)} />
             </h2>
             <div className="mt-12 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
               {thermal.map((p) => (
@@ -153,26 +154,26 @@ export function ThermalLanding({
         </section>
       )}
 
-      {!zona && <ThermalGuide />}
-      <ThermalProcess />
-      <ThermalFaq items={faqs} />
-      <ThermalZones current={zona?.slug} />
+      {!zona && <ThermalGuide title={c.guide_title} items={c.guide} />}
+      <ThermalProcess title={c.process_title} items={c.process} />
+      <ThermalFaq title={c.faq_title} items={faqs} />
+      <ThermalZones current={zona?.slug} title={c.zones_title} text={c.zones_text} />
 
       <section id="consulta" className="py-24 sm:py-32">
         <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.3fr] lg:gap-24">
           <div>
             <h2 className="h-display text-3xl sm:text-4xl">
-              <RevealLines lines={["Pedí un presupuesto", zona ? `desde ${zona.ciudad}` : "sin compromiso"]} />
+              <RevealLines lines={zona ? ["Pedí un presupuesto", `desde ${zona.ciudad}`] : lines(c.form_title)} />
             </h2>
             <Reveal delay={0.15}>
-              <p className="mt-5 max-w-sm text-steel">Contanos la marca y modelo del chasis y qué vas a transportar.</p>
+              <p className="mt-5 max-w-sm text-steel">{c.form_text}</p>
             </Reveal>
           </div>
           <ContactForm options={settings.contact_options} defaultInterest="Carrocería térmica" source={zona ? `termicas:${zona.slug}` : "termicas"} />
         </div>
       </section>
 
-      <ThermalCta whatsapp={wa} />
+      <ThermalCta whatsapp={wa} title={c.cta_title} text={c.cta_text} />
     </>
   );
 }
