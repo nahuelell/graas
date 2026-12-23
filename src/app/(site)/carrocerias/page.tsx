@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { PageBanner } from "@/components/site/blocks";
 import { FilterGrid } from "@/components/site/filter-grid";
 import { JsonLd } from "@/components/site/json-ld";
-import { getProducts } from "@/lib/data";
+import { getProducts, getSettings } from "@/lib/data";
+import { pageTexts } from "@/lib/page-texts";
 import { breadcrumbJsonLd, itemListJsonLd, ogImage } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -14,17 +15,15 @@ export const metadata: Metadata = {
 };
 
 export default async function CarroceriasPage() {
-  const products = await getProducts();
+  const [products, settings] = await Promise.all([getProducts(), getSettings()]);
+  const t = pageTexts(settings, "carrocerias");
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Carrocerías", path: "/carrocerias" }])} />
       <JsonLd data={itemListJsonLd("Carrocerías Graas", products.map((p) => ({ name: p.title, path: `/carrocerias/${p.slug}` })))} />
-      <PageBanner
-        title={["Carrocerías", "a medida"]}
-        text="Diseñamos y fabricamos cada carrocería según el chasis y el trabajo de tu camión. Todas se entregan con certificado para homologar."
-      />
+      <PageBanner title={t.titleLines} text={t.text} />
       <section className="container-x pb-28">
-        <FilterGrid kind="products" items={products} />
+        {products.length ? <FilterGrid kind="products" items={products} /> : <p className="text-steel">{t.empty}</p>}
       </section>
     </>
   );

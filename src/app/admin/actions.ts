@@ -7,7 +7,7 @@ import { destroyAssets } from "@/lib/cloudinary-server";
 import { isSupabaseConfigured } from "@/lib/config";
 import { TAGS } from "@/lib/data";
 import { createSessionClient } from "@/lib/supabase/server";
-import type { FaqItem, GuideItem, TextItem, ThermalPage, MediaAsset, Spec, TeamMember } from "@/lib/types";
+import type { FaqItem, GuideItem, PageKey, PageTexts, TextItem, ThermalPage, MediaAsset, Spec, TeamMember } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 
 export type FormState = { ok: boolean; message: string } | null;
@@ -394,4 +394,22 @@ export async function saveThermalPage(_prev: FormState, f: FormData): Promise<Fo
   updateTag(TAGS.settings);
   if (f.get("_exit")) redirect("/admin?ok=1");
   return { ok: true, message: "Página de térmicos guardada. Ya se ve en la web." };
+}
+
+// ── Textos de las páginas Usados / Carrocerías / Trabajos ────────────────────
+export async function savePageTexts(_prev: FormState, f: FormData): Promise<FormState> {
+  await requireAdmin();
+  const key = str(f, "page") as PageKey;
+  if (!["usados", "carrocerias", "trabajos"].includes(key)) return { ok: false, message: "Página desconocida." };
+  const supabase = await createSessionClient();
+  const { data: before } = await supabase.from("settings").select("*").eq("id", 1).maybeSingle();
+  const current = ((before as { page_texts?: PageTexts } | null)?.page_texts ?? {}) as PageTexts;
+  const next: PageTexts = { ...current, [key]: { title: str(f, "title").slice(0, 120), text: str(f, "text").slice(0, 400), empty: str(f, "empty").slice(0, 300) } };
+  const { error } = await supabase.from("settings").upsert({ id: 1, page_texts: next });
+  if (error) {
+    if (/page_texts/.test(error.message)) return { ok: false, message: "Falta correr supabase/009-textos-paginas.sql en Supabase (una sola vez)." };
+    return { ok: false, message: error.message };
+  }
+  updateTag(TAGS.settings);
+  return { ok: true, message: "Textos guardados. Ya se ven en la web." };
 }

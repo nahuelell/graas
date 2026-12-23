@@ -1,15 +1,20 @@
 import { EmptyState, ListRow, NewButton, SavedBanner, Thumb } from "@/components/admin/list";
 import { RowActions } from "@/components/admin/row-actions";
 import { PageTitle } from "@/components/admin/ui";
-import { adminList } from "@/lib/admin-data";
+import { adminList, adminSettings } from "@/lib/admin-data";
+import { PageTextsForm } from "@/components/admin/page-texts-form";
+import { pageTexts } from "@/lib/page-texts";
+import { demoSettings } from "@/lib/demo";
+import type { Settings } from "@/lib/types";
 import { getCategory } from "@/lib/catalog";
 
 export default async function AdminCatalogoPage({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
-  const [items, sp] = await Promise.all([adminList("products"), searchParams]);
+  const [items, sp, settings] = await Promise.all([adminList("products"), searchParams, adminSettings()]);
   return (
     <>
       <PageTitle title="Catálogo" description="Los modelos de carrocerías nuevas que fabrican." action={<NewButton href="/admin/catalogo/nuevo" label="Nuevo modelo" />} />
       <SavedBanner show={sp.ok === "1"} />
+      <PageTextsForm page="carrocerias" url="/carrocerias" values={pageTexts({ ...demoSettings, ...(settings ?? {}) } as Settings, "carrocerias")} />
       {items.length ? (
         <ul className="card divide-y divide-line">
           {items.map((p) => (

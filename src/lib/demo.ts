@@ -60,6 +60,7 @@ export const demoSettings: Settings = {
   thermal_intro: null,
   thermal_image: null,
   thermal_page: null,
+  page_texts: null,
   contact_options: DEFAULT_CONTACT_OPTIONS,
   updated_at: now,
 };

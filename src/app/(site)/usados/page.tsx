@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { PageBanner } from "@/components/site/blocks";
 import { FilterGrid } from "@/components/site/filter-grid";
 import { JsonLd } from "@/components/site/json-ld";
-import { getUsados } from "@/lib/data";
+import { getSettings, getUsados } from "@/lib/data";
+import { pageTexts } from "@/lib/page-texts";
 import { breadcrumbJsonLd, itemListJsonLd, ogImage } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -14,20 +15,18 @@ export const metadata: Metadata = {
 };
 
 export default async function UsadosPage() {
-  const usados = await getUsados();
+  const [usados, settings] = await Promise.all([getUsados(), getSettings()]);
+  const t = pageTexts(settings, "usados");
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Usados", path: "/usados" }])} />
       <JsonLd data={itemListJsonLd("Carrocerías usadas", usados.map((u) => ({ name: u.title, path: `/usados/${u.slug}` })))} />
-      <PageBanner
-        title={["Usados"]}
-        text="Carrocerías usadas y tomadas en parte de pago, revisadas en nuestro taller y listas para trabajar."
-      />
+      <PageBanner title={t.titleLines} text={t.text} />
       <section className="container-x pb-28">
         {usados.length ? (
           <FilterGrid kind="usados" items={usados} />
         ) : (
-          <p className="text-steel">Por ahora no hay unidades usadas publicadas. Escribinos y te avisamos cuando ingrese una.</p>
+          <p className="text-steel">{t.empty}</p>
         )}
       </section>
     </>

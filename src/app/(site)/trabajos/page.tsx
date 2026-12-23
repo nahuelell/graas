@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageBanner, TrabajoCard } from "@/components/site/blocks";
 import { JsonLd } from "@/components/site/json-ld";
-import { getTrabajos } from "@/lib/data";
+import { getSettings, getTrabajos } from "@/lib/data";
+import { pageTexts } from "@/lib/page-texts";
 import { breadcrumbJsonLd, ogImage } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -12,11 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default async function TrabajosPage() {
-  const trabajos = await getTrabajos();
+  const [trabajos, settings] = await Promise.all([getTrabajos(), getSettings()]);
+  const t = pageTexts(settings, "trabajos");
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "Trabajos entregados", path: "/trabajos" }])} />
-      <PageBanner title={["Unidades", "entregadas"]} text="Carrocerías que salieron de nuestro taller, listas para trabajar." />
+      <PageBanner title={t.titleLines} text={t.text} />
       <section className="container-x pb-28">
         {trabajos.length ? (
           <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -25,7 +27,7 @@ export default async function TrabajosPage() {
             ))}
           </div>
         ) : (
-          <p className="text-steel">Pronto vas a ver acá las últimas unidades entregadas.</p>
+          <p className="text-steel">{t.empty}</p>
         )}
       </section>
     </>

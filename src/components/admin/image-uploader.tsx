@@ -13,20 +13,53 @@ type Uploading = { key: string; name: string; progress: number; error?: string }
 const MAX_SIDE = 2400;
 
 /** Achica fotos muy pesadas en el navegador antes de subirlas (más rápido desde el celular). */
+const CLOUD_MAX = 10 * 1024 * 1024; // límite de Cloudinary (plan gratis) por imagen
+const KB = (n: number) => `${(n / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
+
+/**
+ * Achica las fotos en el navegador antes de subirlas: lado más largo 2400 px y buena calidad.
+ * Así se puede subir directo lo que sale del celular o de la cámara (aunque pese 15 o 20 MB),
+ * sin tener que achicarlas a mano. Las que tienen fondo transparente (logos) lo conservan.
+ */
 async function shrink(file: File): Promise<Blob> {
-  if (!file.type.startsWith("image/") || /gif|svg|png/.test(file.type) || file.size < 2_500_000) return file;
+  if (!file.type.startsWith("image/") || /gif|svg/.test(file.type)) return file;
+  let bmp: ImageBitmap;
   try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bmp.width * scale);
-    canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    return await new Promise((res) => canvas.toBlob((b) => res(b ?? file), "image/jpeg", 0.86));
+    bmp = await createImageBitmap(file);
   } catch {
-    return file;
+    // Formato que el navegador no puede abrir (por ej. HEIC del iPhone en Chrome): va tal cual si entra.
+    if (file.size <= CLOUD_MAX) return file;
+    throw new Error(
+      `No se pudo achicar esta foto (${KB(file.size)}). Si es de iPhone, cambiá en el iPhone: Ajustes → Cámara → Formatos → “Más compatible”, o abrila y guardala como JPG.`,
+    );
   }
+  const big = Math.max(bmp.width, bmp.height) > MAX_SIDE;
+  if (!big && file.size < 1_500_000) return file; // ya está liviana
+  const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * scale);
+  canvas.height = Math.round(bmp.height * scale);
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  // ¿Tiene transparencia? (solo puede pasar en PNG/WebP)
+  let alpha = false;
+  if (/png|webp/.test(file.type)) {
+    const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 3; i < d.length; i += 4 * 97) if (d[i] < 250) { alpha = true; break; }
+  }
+  const out = await new Promise<Blob | null>((res) => canvas.toBlob(res, alpha ? "image/webp" : "image/jpeg", 0.86));
+  return out && out.size < file.size ? out : file;
 }
+
+/** Pasa los errores de Cloudinary a algo entendible. */
+function friendly(msg: string, size: number) {
+  if (/file size too large|maximum is/i.test(msg)) return `La foto pesa ${KB(size)} y el máximo es 10 MB. Probá con otra o sacale una captura.`;
+  if (/invalid image|unsupported|format/i.test(msg)) return "Ese archivo no es una imagen válida. Usá JPG, PNG o WebP.";
+  if (/signature|api key|stale/i.test(msg)) return "Se venció la autorización para subir. Recargá la página y probá de nuevo.";
+  return msg || "Error al subir";
+}
+
+const isVideoFile = (f: File) => f.type.startsWith("video/");
 
 function upload(file: Blob, sign: { timestamp: number; signature: string; folder: string; apiKey: string; cloudName: string }, onProgress: (p: number) => void) {
   return new Promise<MediaAsset>((resolve, reject) => {
@@ -43,7 +76,7 @@ function upload(file: Blob, sign: { timestamp: number; signature: string; folder
       const r = JSON.parse(xhr.responseText || "{}");
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve({ public_id: r.public_id, url: r.secure_url, width: r.width, height: r.height, resource_type: r.resource_type === "video" ? "video" : "image" });
-      } else reject(new Error(r?.error?.message || "Error al subir"));
+      } else reject(new Error(friendly(r?.error?.message || "", file.size)));
     };
     xhr.onerror = () => reject(new Error("Sin conexión"));
     xhr.send(fd);
@@ -128,6 +161,7 @@ export function ImageUploader({
           setUploading((u) => [...u, { key, name: file.name, progress: 0 }]);
           try {
             const blob = await shrink(file);
+            if (blob.size > CLOUD_MAX && !isVideoFile(file)) throw new Error(`La foto pesa ${KB(blob.size)} y el máximo es 10 MB.`);
             const asset = await upload(blob, sign, (p) => setUploading((u) => u.map((x) => (x.key === key ? { ...x, progress: p } : x))));
             setItems((cur) => (multiple ? [...cur, asset] : [asset]));
             setUploading((u) => u.filter((x) => x.key !== key));

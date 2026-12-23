@@ -9,6 +9,7 @@ import { MediaImage } from "@/components/site/media-image";
 import { Reveal, RevealImage, RevealLines } from "@/components/site/reveal";
 import { ThermalSplit } from "@/components/site/thermal-showcase";
 import { thermalContent } from "@/lib/thermal-page";
+import { pageTexts } from "@/lib/page-texts";
 import { SERVICES } from "@/lib/catalog";
 import { getProducts, getSettings, getTrabajos, getUsados } from "@/lib/data";
 import { telLink, whatsappLink } from "@/lib/utils";
@@ -122,7 +123,7 @@ export default async function HomePage() {
               ))}
             </div>
           ) : (
-            <p className="mt-10 text-steel">Ahora no hay unidades usadas publicadas. Escribinos y te avisamos cuando ingrese una.</p>
+            <p className="mt-10 text-steel">{pageTexts(settings, "usados").empty}</p>
           )}
         </div>
       </section>

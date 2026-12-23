@@ -101,6 +101,8 @@ export type Settings = {
   thermal_image: MediaAsset | null;
   /** Todo el contenido editable de /carrocerias-termicas (Panel → Térmicos). */
   thermal_page: ThermalPage | null;
+  /** Títulos y textos de las páginas Usados, Carrocerías y Trabajos. */
+  page_texts: PageTexts | null;
   hero_images: MediaAsset[];
   about: string | null;
   notify_email: string | null;
@@ -169,3 +171,6 @@ export type ThermalPage = {
   cta_title?: string;
   cta_text?: string;
 };
+
+export type PageKey = "usados" | "carrocerias" | "trabajos";
+export type PageTexts = Partial<Record<PageKey, { title?: string; text?: string; empty?: string }>>;

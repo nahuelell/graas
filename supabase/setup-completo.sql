@@ -370,6 +370,12 @@ alter table public.settings add column if not exists thermal_image jsonb;
 alter table public.settings add column if not exists thermal_page jsonb;
 
 -- ============================================================================
+--  Títulos y descripciones editables de las páginas Usados, Carrocerías y Trabajos
+--  (se editan arriba de cada sección del panel). Corré en Supabase → SQL Editor.
+-- ============================================================================
+alter table public.settings add column if not exists page_texts jsonb;
+
+-- ============================================================================
 --  ÚLTIMO PASO: dar permisos de administrador
 --  1) Supabase → Authentication → Users → Add user → Create new user
 --       Email:    graascarrocerias@graas.com.ar
